@@ -5442,10 +5442,12 @@ function stepActor(a){
   showFrame(a,fr);
   if(a.label){const tx=POSE_TXT[pose]||''; if(a.label.textContent!==tx) a.label.textContent=tx}
 }
+// 크기 맞추기: 통째로 그린 큰 친구는 반, 머리가 큰 동물의 숲 친구(16칸 머리 + 몸)는 3/4로 줄여 다른 친구들과 키를 맞춰요
+const figK=(sp,st)=>!st?1:ACD.ACC[sp]&&ACD.ACC[sp].full?.5:SP[sp]&&SP[sp].acDraw?.75:1;
 function showFrame(a,fr){
   const flip=a.dir<0&&fr.indexOf('read')<0&&fr.indexOf('write')<0, key=fr+(flip?'f':'');
   if(a.cur!==key){a.cur=key; a.g.innerHTML=spriteSVG(a.pet.sp,a.st,a.pet.wear,fr,a.xp,flip)}
-  const hh=spriteH(a.pet.sp,a.st), k=a.st&&ACD.ACC[a.pet.sp]&&ACD.ACC[a.pet.sp].full?.5:1; // 통째로 그린 큰 친구는 어디서든(유리병·축하 창·동물 화면) 반으로 줄여 다른 친구들과 비율을 맞춰요 (발은 같은 땅, 가운데 맞춤)
+  const hh=spriteH(a.pet.sp,a.st), k=figK(a.pet.sp,a.st); // 통째로 그린 큰 친구는 어디서든(유리병·축하 창·동물 화면) 반으로 줄여 다른 친구들과 비율을 맞춰요 (발은 같은 땅, 가운데 맞춤)
   const ty=a.y-(a.noLift?0:hh-16)+(a.air||0)+hh*(1-k), tx=a.x+8*(1-k), sc=k<1?' scale('+k+')':'', gl=a.st&&!a.fixed?glide(a.pet.sp):'';
   if(gl){a.g.removeAttribute('transform'); a.g.style.transform='translate('+tx+'px,'+ty+'px)'+sc; if(a.g.style.transition!==gl) requestAnimationFrame(()=>{a.g.style.transition=gl})} // 처음 자리 잡을 땐 미끄러지지 않게 한 박자 뒤에
   else a.g.setAttribute('transform','translate('+tx+','+ty+')'+sc);
@@ -6698,7 +6700,7 @@ function stepBuddy(){
   b.air=st?airStep(b,p.sp,F.focus||F.rest||CALM.indexOf(pose)>=0,move>0):0;
   const hum=st&&SP[p.sp].body, seq=flySeq(p.sp,pose)||(hum&&pose==='walk'?['walk0','walk1']:SEQ[pose])||[pose]; b.fi=(b.fi+1)%24; let fr=seq[b.fi%seq.length]; if(fr==='stand'&&Math.random()<.05) fr='blink';
   const flip=b.dir<0&&!/read|write/.test(fr), key=p.id+fr+(flip?'f':'')+JSON.stringify(p.wear||{})+st;
-  const hh=spriteH(p.sp,st), k=st&&ACD.ACC[p.sp]&&ACD.ACC[p.sp].full?.5:1; // 통째로 그린 큰 친구는 반으로 줄여서 다른 친구들과 비율을 맞춰요 (발은 같은 땅, 가운데 맞춤)
+  const hh=spriteH(p.sp,st), k=figK(p.sp,st); // 통째로 그린 큰 친구는 반으로 줄여서 다른 친구들과 비율을 맞춰요 (발은 같은 땅, 가운데 맞춤)
   if(b.cur!==key){b.cur=key; const inner=spriteSVG(p.sp,st,p.wear,fr,xp,flip); b.svg.innerHTML=k<1?'<g transform="translate('+8*(1-k)+','+hh*(1-k)+') scale('+k+')">'+inner+'</g>':inner}
   b.svg.setAttribute('viewBox','0 0 16 '+hh); b.svg.setAttribute('width',w); b.svg.setAttribute('height',hh*sc);
   {const ov=Math.max(0,spriteOver(p.sp,st,p.wear,xp)*k-hh*(1-k))*sc; buddyEl.style.setProperty('--bov',ov+'px')} // 틀보다 위로 큰 친구는 말풍선·하트를 머리 위로 올려요
@@ -6964,7 +6966,7 @@ function frVisit(u,qi){
   const say=t=>{if(cur&&SP[cur.sp]&&SP[cur.sp].babble) t=babble(t,cur.sp); bub.textContent=bubbleText(t); bub.hidden=false; clearTimeout(FR.bubT); FR.bubT=setTimeout(()=>{bub.hidden=true},3500)};
   const play=act=>{if(!a||!a.st) return; a.fixed=act; a.fi=0; a.cur=''; showFrame(a,(SEQ[act]||SEQ.stand)[0])};
   const acts=q=>{const sp=SP[q.sp]; return [...new Set([...(sp.acts||[]),'cheer','wag','eat','sleep','read'])].filter(x=>SEQ[x]&&!(sp.body&&x==='wag'))};
-  if(cur){const st=cur.st|0, hh=spriteH(cur.sp,st), sc=hh>16?6:8, svg=svgEl(16,hh,''), g=document.createElementNS('http://www.w3.org/2000/svg','g'); svg.appendChild(g); svg.setAttribute('width',16*sc); svg.setAttribute('height',hh*sc); if(st){const py=(poseG(cur.sp,st,{},'stand',cur.xp||0).G.py||0)*(ACD.ACC[cur.sp]&&ACD.ACC[cur.sp].full?.5:1); if(py) svg.style.marginTop=py*sc+'px'}
+  if(cur){const st=cur.st|0, hh=spriteH(cur.sp,st), sc=hh>16?6:8, svg=svgEl(16,hh,''), g=document.createElementNS('http://www.w3.org/2000/svg','g'); svg.appendChild(g); svg.setAttribute('width',16*sc); svg.setAttribute('height',hh*sc); if(st){const py=(poseG(cur.sp,st,{},'stand',cur.xp||0).G.py||0)*figK(cur.sp,st); if(py) svg.style.marginTop=py*sc+'px'}
     a={pet:{id:'fr-'+u+'-'+cur.id,sp:cur.sp,wear:st?cleanWear(cur.wear):{}},st,xp:cur.xp||0,svg,g,x:0,y:0,noLift:1,dir:1,fi:0,walk:0,fixed:st?'stand':'egg',active:true,cur:''};
     ACTORS.push(a); startEngine(); showFrame(a,st?'stand':'egg'); if(st) play(frFocusing(p)?'read':pick(acts(cur)));
     room.append(bub,h('button',{class:'frpet','aria-label':TR('쓰다듬기'),onclick:()=>{if(!st){say(TR('…따뜻해. 곧 나갈게!')); return} play(pick(['cheer','wag','happy'].filter(x=>SEQ[x]))); say(pick(spLines(cur.sp,'tap')))}},h('span',{class:'pix'},svg)),
@@ -8237,7 +8239,7 @@ const XMAS_SP={brewster:[TR('……메리 크리스마스. 오늘은 특별한 �
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v235'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v236'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
