@@ -3352,6 +3352,12 @@ SP.elf.tpl=mtpl([".......oo.......", "......oYYo......", "......oGGo......", "..
 SP.gingerman.tpl=mtpl(["................", ".....oooooo.....", "....obbbbbbo....", "...obbbbbbbbo...", "...obebbbbebo...", "...ocbWbbWbco...", "...obbbWWbbbo...", ".ooobbbbbbbbooo.", "obWbbbbRRbbbbWbo", "obWbbbbKbbbbbWbo", ".oooobbbbbboooo.", "....obbbGbbo....", "....obbbbbbo....", "...obbbo.obbbo..", "...oWWWo.oWWWo..", "...ooooo.ooooo.."],{"W": "#FFFFFF", "R": "#E83838", "K": "#58B048", "G": "#F8D038"},{"top": 1, "ey": 4, "my": 6, "ny": 7, "R": 15});
 SP.scarfpeng.tpl=mtpl(["................", "......oWWo......", ".....oRRRRo.....", "....oRWRWRRo....", "...oWWWWWWWWo...", "...obbbbbbbbo...", "..oblelbblelbo..", "..obbbbNNbbbbo..", "..oRRRRRRRRRRo..", ".obbRRllllllbbo.", ".obbRRllllllbbo.", ".obbbollllllbbo.", "..obbllllllbbo..", "...obbllllbbo...", "....oooooooo....", "...oNNo..oNNo..."],{"W": "#FFFFFF", "R": "#E83838", "N": "#F8A030"},{"top": 1, "ey": 6, "my": 7, "ny": 8, "R": 14});
 SP.santaclaus.tpl=mtpl([".......oo.......", "......oWWo......", "......oRRo......", ".....oRRRRo.....", "....oRRRRRRo....", "...oWWWWWWWWo...", "...obbbbbbbbo...", "...obebbbbebo...", "..oWcbbNNbbcWo..", "..oWWWWmmWWWWo..", ".oRWWWWWWWWWWRo.", "oRRRWWWWWWWWRRRo", "oRRKKKKYKKKKRRRo", ".oRRRRRRRRRRRRo.", "..oKKo....oKKo..", "..oooo....oooo.."],{"W": "#FFFFFF", "R": "#D83030", "K": "#2A2228", "Y": "#F0C040", "N": "#F09888"},{"top": 0, "ey": 7, "my": 9, "ny": 10, "R": 15});
+SP.gingerman.ext=(G,st)=>{if(!st) return G; // 진저브레드맨 입은 하얀 설탕 장식이라, 슬플 땐 뒤집힌 설탕 입, 놀라거나 먹을 땐 작은 동그란 입으로 다시 그려요
+  const W='#FFFFFF', t=G.findIndex(r=>r[7]&&r[7]!=='.'), dy=t-1, y5=5+dy, y6=6+dy, y7=7+dy; if(!G[y7]) return G;
+  const sad=G[y7][7]==='o'&&G[y7][8]==='o', open=G[y6][7]==='o'||G[y6][8]==='o'; if(!sad&&!open) return G;
+  for(const y of [y5,y6]) for(let x=6;x<=9;x++) if(G[y][x]!=='e') G[y][x]='b'; G[y7][7]='b'; G[y7][8]='b';
+  if(sad){G[y5][7]=W; G[y5][8]=W; G[y6][6]=W; G[y6][9]=W} else {G[y5][7]='o'; G[y5][8]='o'; G[y6][7]='o'; G[y6][8]='o'; G[y6][6]=W; G[y6][9]=W}
+  return G};
 SP.snowman.ext=partsExt('snowman',[3,0,3,0],[{x:-3,y:9,r:['a..','.a.','..a'],m:{a:'#7A4A28'}},{x:16,y:9,r:['..a','.a.','a..'],m:{a:'#7A4A28'}}]); // 나뭇가지 팔
 SP.rudolph.ext=(()=>{const A=partsExt('rudolph',[0,6,0,0],[{x:0,y:-2,r:["..a..a....a..a..","..a..a....a..a..","a.aaaa....aaaa.a","aaa..a....a..aaa",".....aa..aa.....","......a..a......"],m:{a:'#B88848'}}]); // 틀 위로 솟은 뿔
   return (G,st,base,f)=>{const N=A(G,st); if(!st) return N; N.forEach((r,y)=>r.forEach((c,x)=>{if(c==='#E82828'){N[y][x]=f?'#FF6A5A':'#D81818'; if(f&&N[y-1]&&N[y-1][x]==='l') N[y-1][x]='#FFD8C8'}})); return N}})(); // 빨간 코가 반짝반짝
@@ -8230,7 +8236,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v241'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v242'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
