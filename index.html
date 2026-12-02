@@ -2062,6 +2062,7 @@ function period(){
   const [y,m]=parts(stAnchor), n=new Date(y,m,0).getDate(); return Array.from({length:n},(_,i)=>y+'-'+pad(m)+'-'+pad(i+1));
 }
 let stCat=null;
+function setStCat(v){stCat=v; S.settings.v.stCat=v; S.settings.m=Date.now(); S.dirty.settings=1; saveLocal(); schedulePush(); renderStats()} // 고른 카테고리(여러 개면 배열)는 다시 열어도 그대로
 function streak(c){let k=today(), n=0; if(!dayTotal(k,c)) k=addDays(k,-1); while(dayTotal(k,c)>0){n++; k=addDays(k,-1)} return n}
 function exportData(kind){
   let data, filename;
@@ -2086,6 +2087,7 @@ function goTo(v,k){ // 탭을 바꾸고 그 날짜로 이동
 }
 function renderStats(){
   if(document.activeElement&&document.activeElement.id==='rv-text') return; // 소감을 쓰는 중에는 화면을 다시 그리지 않음
+  if(stCat===null&&S.settings.v.stCat!=null) stCat=Array.isArray(S.settings.v.stCat)?S.settings.v.stCat.slice():S.settings.v.stCat;
   if(Array.isArray(stCat)){stCat=stCat.filter(c=>cat(c)); if(stCat.length<2) stCat=stCat[0]||''}
   if(stCat===null||(stCat&&!Array.isArray(stCat)&&!cat(stCat))) stCat=gc();
   const F=stCat, multi=Array.isArray(F), dt=k=>dayTotal(k,F), inF=sid=>!F||(multi?F.indexOf(catOf(sid))>=0:catOf(sid)===F), GF=goalOf(F); // 여러 카테고리를 골랐으면 합쳐서 봐요
@@ -2111,7 +2113,7 @@ function renderStats(){
   const gcs=goalCats(), goalCard=gcs.length?h('section',{class:'card'},h('div',{class:'row'},h('h2',null,TR('목표별')),h('span',{class:'small muted sp'},TR('누르면 아래 통계가 그 목표 기준으로 바뀌어요'))),
     h('div',{class:'goals'},gcs.map(c=>{const g=goalOf(c), dg=g.d*60, target=stMode==='week'?(g.w*60||dg*7):(dg?dg*days.length:g.w*60*days.length/7), ct=days.reduce((a,k)=>a+dayTotal(k,c),0),
         mx=Math.max(dg,...days.map(k=>dayTotal(k,c)),1800), col=c&&cat(c)?cat(c).color:'var(--accent)', metN=dg?days.filter(k=>dayTotal(k,c)>=dg).length:0;
-      return h('button',{class:'gcard','aria-pressed':String(F===c),onclick:()=>{stCat=c; renderStats()}},
+      return h('button',{class:'gcard','aria-pressed':String(F===c),onclick:()=>setStCat(c)},
         h('span',{class:'row'},h('b',null,c?catName(c):TR('전체')),h('b',{class:'num sp',style:'color:var(--accent)'},Math.round(ct/target*100)+'%')),
         h('span',{class:'small muted num',style:'display:block'},fmtDur(ct)+' / '+fmtDur(target)+(dg?TR(', 하루 목표 채운 날 ')+metN+TR('일'):'')),
         h('span',{class:'bars'},dg?h('span',{class:'goalline',style:'bottom:'+(dg/mx*100)+'%'}):null,days.map(k=>h('span',{class:'b',title:parts(k)[1]+'/'+parts(k)[2]+' '+fmtDur(dayTotal(k,c))},h('i',{style:'height:'+(dayTotal(k,c)/mx*100)+'%;background:'+col})))))}))):null;
@@ -2138,7 +2140,7 @@ function renderStats(){
       past.length?h('details',{class:'arch'},h('summary',null,TR('지난 회고 ')+past.length+TR('개')),h('div',{class:'jlist'},past.slice(0,40).map(r=>h('button',{onclick:()=>{stAnchor=r.id; renderStats()}},h('b',{class:'num'},parts(r.id)[1]+'/'+parts(r.id)[2]+TR(' 주')),h('span',{style:'flex:1'},r.text.split('\n')[0]))))):null);
   }
   const fName=multi?F.map(catName).join(' + '):F?catName(F):TR('전체'), on=c=>c?(multi?F.indexOf(c)>=0:F===c):!F;
-  const pick=c=>h('button',{'aria-pressed':String(on(c)),onclick:()=>{if(!c){stCat=''; renderStats(); return} const cur=multi?F.slice():F?[F]:[], i=cur.indexOf(c); if(i>=0) cur.splice(i,1); else cur.push(c); stCat=cur.length>1?cur:cur[0]||''; renderStats()}},c?catName(c):TR('전체')); // 카테고리를 여러 개 눌러 합쳐 볼 수 있어요 (다시 누르면 빠져요)
+  const pick=c=>h('button',{'aria-pressed':String(on(c)),onclick:()=>{if(!c){setStCat(''); return} const cur=multi?F.slice():F?[F]:[], i=cur.indexOf(c); if(i>=0) cur.splice(i,1); else cur.push(c); setStCat(cur.length>1?cur:cur[0]||'')}},c?catName(c):TR('전체')); // 카테고리를 여러 개 눌러 합쳐 볼 수 있어요 (다시 누르면 빠져요)
   const share=(keys,map,total,info)=>keys.length?[h('div',{class:'share',style:'margin:.7rem 0'},keys.map(id=>h('i',{style:'width:'+(map[id]/total*100)+'%;background:'+info(id).color,title:info(id).name}))),
     h('table',{class:'tbl'},h('tbody',null,keys.map(id=>h('tr',null,h('td',null,h('i',{class:'dot',style:'background:'+info(id).color}),' '+info(id).name),h('td',{class:'num'},fmtDur(map[id])),h('td',{class:'num muted'},Math.round(map[id]/total*100)+'%')))))]:h('p',{class:'empty'},TR('이 기간에는 기록이 없어요.'));
   $('#v-stats').replaceChildren(
@@ -8308,7 +8310,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v249'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v250'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
