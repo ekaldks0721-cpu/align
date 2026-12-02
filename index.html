@@ -1103,7 +1103,7 @@ const gc=()=>{const g=cfg('goalCat'); return g&&cat(g)?g:''}; // 목표 기준 �
 const hiddenSub=x=>!!x.arch||!!(cat(catOf(x.id))||{}).arch; // 보관한 항목, 또는 보관한 카테고리의 항목
 const activeSubs=()=>subs().filter(x=>!hiddenSub(x));
 function goals(){const g=S.settings.v.goals; if(g) return g; const o={}; o[cfg('goalCat')||'']={d:cfg('dailyGoal'),w:cfg('weeklyGoal')}; return o} // 카테고리별 목표(분). 예전의 단일 목표는 그대로 옮겨 씀
-const goalOf=c=>{const g=goals()[c||'']; return g&&(g.d||g.w)?g:null};
+const goalOf=c=>{if(Array.isArray(c)){const gs=c.map(x=>goals()[x]).filter(g=>g&&(g.d||g.w)); return gs.length?{d:gs.reduce((a,g)=>a+(g.d||0),0),w:gs.reduce((a,g)=>a+(g.w||g.d*7||0),0)}:null} const g=goals()[c||'']; return g&&(g.d||g.w)?g:null}; // 여러 카테고리면 목표도 더해요
 const goalCats=()=>[''].concat(cats().filter(c=>!c.arch).map(c=>c.id)).filter(c=>goalOf(c));
 function setGoal(c,k,min){const g=clone(goals()); if(!g[c]) g[c]={d:0,w:0}; g[c][k]=min; setCfg('goals',g)}
 const subOptions=val=>cats().map(c=>{const ss=subs().filter(x=>catOf(x.id)===c.id&&(!hiddenSub(x)||x.id===val)); return ss.length?h('optgroup',{label:c.name},ss.map(x=>h('option',{value:x.id,selected:x.id===val},x.name))):null});
@@ -1134,7 +1134,7 @@ function getAgg(){
   }));
   return agg=days;
 }
-const dayTotal=(k,c)=>{const D=getAgg()[k]; return !D?0:c?D.byCat[c]||0:D.total};
+const dayTotal=(k,c)=>{const D=getAgg()[k]; return !D?0:Array.isArray(c)?c.reduce((a,x)=>a+(D.byCat[x]||0),0):c?D.byCat[c]||0:D.total}; // c: 카테고리 하나, 여러 개(배열, 합산), 비우면 전체
 
 /* ---------- 클라우드 동기화 ---------- */
 let col=null, cloud='local', pushT=null, pushing=false;
@@ -2086,8 +2086,9 @@ function goTo(v,k){ // 탭을 바꾸고 그 날짜로 이동
 }
 function renderStats(){
   if(document.activeElement&&document.activeElement.id==='rv-text') return; // 소감을 쓰는 중에는 화면을 다시 그리지 않음
-  if(stCat===null||(stCat&&!cat(stCat))) stCat=gc();
-  const F=stCat, dt=k=>dayTotal(k,F), inF=sid=>!F||catOf(sid)===F, GF=goalOf(F);
+  if(Array.isArray(stCat)){stCat=stCat.filter(c=>cat(c)); if(stCat.length<2) stCat=stCat[0]||''}
+  if(stCat===null||(stCat&&!Array.isArray(stCat)&&!cat(stCat))) stCat=gc();
+  const F=stCat, multi=Array.isArray(F), dt=k=>dayTotal(k,F), inF=sid=>!F||(multi?F.indexOf(catOf(sid))>=0:catOf(sid)===F), GF=goalOf(F); // 여러 카테고리를 골랐으면 합쳐서 봐요
   const days=period(), A=getAgg(), t0=today(), goal=GF?GF.d*60:0;
   const tot=days.reduce((a,k)=>a+dt(k),0), past=days.filter(k=>k<=t0).length||1, bySub={}, byCat={};
   days.forEach(k=>{const D=A[k]; if(!D) return; for(const id in D.bySub) if(inF(id)) bySub[id]=(bySub[id]||0)+D.bySub[id]; for(const c in D.byCat) byCat[c]=(byCat[c]||0)+D.byCat[c]});
@@ -2136,12 +2137,14 @@ function renderStats(){
       ta,
       past.length?h('details',{class:'arch'},h('summary',null,TR('지난 회고 ')+past.length+TR('개')),h('div',{class:'jlist'},past.slice(0,40).map(r=>h('button',{onclick:()=>{stAnchor=r.id; renderStats()}},h('b',{class:'num'},parts(r.id)[1]+'/'+parts(r.id)[2]+TR(' 주')),h('span',{style:'flex:1'},r.text.split('\n')[0]))))):null);
   }
-  const fName=F?catName(F):TR('전체'), pick=c=>h('button',{'aria-pressed':String(F===c),onclick:()=>{stCat=c; renderStats()}},c?catName(c):TR('전체'));
+  const fName=multi?F.map(catName).join(' + '):F?catName(F):TR('전체'), on=c=>c?(multi?F.indexOf(c)>=0:F===c):!F;
+  const pick=c=>h('button',{'aria-pressed':String(on(c)),onclick:()=>{if(!c){stCat=''; renderStats(); return} const cur=multi?F.slice():F?[F]:[], i=cur.indexOf(c); if(i>=0) cur.splice(i,1); else cur.push(c); stCat=cur.length>1?cur:cur[0]||''; renderStats()}},c?catName(c):TR('전체')); // 카테고리를 여러 개 눌러 합쳐 볼 수 있어요 (다시 누르면 빠져요)
   const share=(keys,map,total,info)=>keys.length?[h('div',{class:'share',style:'margin:.7rem 0'},keys.map(id=>h('i',{style:'width:'+(map[id]/total*100)+'%;background:'+info(id).color,title:info(id).name}))),
     h('table',{class:'tbl'},h('tbody',null,keys.map(id=>h('tr',null,h('td',null,h('i',{class:'dot',style:'background:'+info(id).color}),' '+info(id).name),h('td',{class:'num'},fmtDur(map[id])),h('td',{class:'num muted'},Math.round(map[id]/total*100)+'%')))))]:h('p',{class:'empty'},TR('이 기간에는 기록이 없어요.'));
   $('#v-stats').replaceChildren(
     allOf('log-').length?'':h('section',{class:'card'},h('h2',null,TR('아직 기록이 없어요')),h('p',{style:'margin:.4rem 0 .8rem'},TR('오늘 탭에서 타이머를 돌리거나 타임테이블의 빈 칸을 눌러 기록을 추가하면, 여기에 그래프와 목표 달성률이 쌓여요.')),h('button',{class:'primary',onclick:()=>goTo('today',today())},TR('오늘 탭으로 가기'))),
-    h('div',{class:'seg wrap',role:'group','aria-label':TR('카테고리')},pick(''),cats().filter(c=>!c.arch||c.id===F).map(c=>pick(c.id))),
+    h('div',{class:'seg wrap',role:'group','aria-label':TR('카테고리')},pick(''),cats().filter(c=>!c.arch||on(c.id)).map(c=>pick(c.id))),
+    h('p',{class:'small muted',style:'margin:-.4rem 0 0'},multi?TR('{n}개 카테고리를 합쳐서 보고 있어요').replace('{n}',F.length):TR('카테고리를 여러 개 누르면 합쳐서 볼 수 있어요')),
     h('div',{class:'row'},h('div',{class:'seg'},h('button',{'aria-pressed':String(stMode==='week'),onclick:()=>{stMode='week';renderStats()}},TR('주간')),h('button',{'aria-pressed':String(stMode==='month'),onclick:()=>{stMode='month';renderStats()}},TR('월간'))),
       h('span',{class:'row',style:'flex-wrap:nowrap;gap:.2rem'},h('button',{class:'quiet','aria-label':TR('이전'),onclick:()=>move(-1)},'◀'),h('strong',{class:'num'},label),h('button',{class:'quiet','aria-label':TR('다음'),onclick:()=>move(1)},'▶'))),
     goalCard||'',
@@ -8305,7 +8308,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v248'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v249'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
