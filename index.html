@@ -783,29 +783,38 @@ li.eating{position:relative} li.eating .ktitle{animation:teat 1.4s steps(6) forw
 @media (prefers-reduced-motion:reduce){.xcell.can,.xsnow i,.xadvpop{animation:none}}
 .evbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.5rem .7rem;margin:.6rem 0;background:#2E2258;color:#FFE8B0;border:2px solid #120C24} .evbar .small{color:#D8C8F8}
 .evchip{background:#2E2258;color:#FFE8B0;border-color:#120C24} .evtrip{background:linear-gradient(#FFF6E8,#FBE8D0)} .evslots{grid-template-columns:repeat(6,minmax(0,1fr))} @media (max-width:520px){.evslots{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* 🎄 크리스마스 꾸미기 (설정 → 화면 → 꾸미기) */
-:root[data-deco="xmas"]{--paper:#FBF4EA;--rule:#EEDFD0;--rule2:#D8C2B0;--soft:#F8E6E2}
-@media (prefers-color-scheme:dark){:root[data-deco="xmas"]:not([data-theme="light"]){--paper:#0C1A14;--surface:#12251C;--rule:#1E3A2C;--rule2:#2E5442;--soft:#1E2E24}}
-:root[data-theme="dark"][data-deco="xmas"]{--paper:#0C1A14;--surface:#12251C;--rule:#1E3A2C;--rule2:#2E5442;--soft:#1E2E24}
-[data-deco="xmas"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;
-  background-image:radial-gradient(circle,#FFFFFF 1.2px,transparent 1.8px),radial-gradient(circle,#FFFFFF 1px,transparent 1.5px),radial-gradient(circle,#E8EEF8 1.6px,transparent 2.2px);
+/* 🎄 크리스마스 꾸미기 (설정 → 화면 → 꾸미기): 스타일마다 색과 장식 이모지만 바꾸고, 장식 모양은 같이 써요 */
+:root[data-deco="xmas"]{--paper:#FBF4EA;--rule:#EEDFD0;--rule2:#D8C2B0;--soft:#F8E6E2;--xs1:#C42A36;--xs2:#FFFFFF;--xb1:#F84848;--xb2:#F8D030;--xb3:#3FA46A;--xb4:#58A8F8;--xw:#2E5442;--xe:"🎄";--xer:"☃️";--xsn:#E2CFC2;--xcb:#1F7A4A}
+@media (prefers-color-scheme:dark){:root[data-deco="xmas"]:not([data-theme="light"]){--paper:#0C1A14;--surface:#12251C;--rule:#1E3A2C;--rule2:#2E5442;--soft:#1E2E24;--xsn:#FFFFFF}}
+:root[data-theme="dark"][data-deco="xmas"]{--paper:#0C1A14;--surface:#12251C;--rule:#1E3A2C;--rule2:#2E5442;--soft:#1E2E24;--xsn:#FFFFFF}
+:root[data-deco="xsnow"]{--paper:#F2F7FC;--rule:#DCE8F4;--rule2:#B8CCE4;--soft:#E4EEF9;--xs1:#8EC4FF;--xs2:#FFFFFF;--xb1:#5AA0E8;--xb2:#BFE0FF;--xb3:#8EC4FF;--xb4:#FFFFFF;--xw:#3A5A88;--xe:"❄️";--xer:"⛄";--xsn:#C8DAEE;--xcb:#2F7FD0}
+@media (prefers-color-scheme:dark){:root[data-deco="xsnow"]:not([data-theme="light"]){--paper:#0B1526;--surface:#132139;--rule:#1E3252;--rule2:#2E4A72;--soft:#1A2A46;--xsn:#FFFFFF}}
+:root[data-theme="dark"][data-deco="xsnow"]{--paper:#0B1526;--surface:#132139;--rule:#1E3252;--rule2:#2E4A72;--soft:#1A2A46;--xsn:#FFFFFF}
+:root[data-deco="xginger"]{--paper:#FAF1E4;--rule:#EFDCC4;--rule2:#D8BC9A;--soft:#F6E4CE;--xs1:#A85A26;--xs2:#FFFFFF;--xb1:#E83848;--xb2:#FFFFFF;--xb3:#3AA858;--xb4:#F8A8C8;--xw:#5A4028;--xe:"🍪";--xer:"🍬";--xsn:#E4CDB0;--xcb:#A85A26}
+@media (prefers-color-scheme:dark){:root[data-deco="xginger"]:not([data-theme="light"]){--paper:#1C120A;--surface:#2A1C12;--rule:#3E2A1A;--rule2:#5A4028;--soft:#32221A;--xsn:#F4E4D0}}
+:root[data-theme="dark"][data-deco="xginger"]{--paper:#1C120A;--surface:#2A1C12;--rule:#3E2A1A;--rule2:#5A4028;--soft:#32221A;--xsn:#F4E4D0}
+:root[data-deco="xgold"]{--paper:#F7F3EA;--rule:#E8E0CC;--rule2:#D2C6A6;--soft:#F4ECD6;--xs1:#C8961E;--xs2:#1E2A5A;--xb1:#F8D860;--xb2:#FFF4C8;--xb3:#F0B030;--xb4:#FFFFFF;--xw:#34406E;--xe:"⭐";--xer:"🌙";--xsn:#E0D4B0;--xcb:#B8860B}
+@media (prefers-color-scheme:dark){:root[data-deco="xgold"]:not([data-theme="light"]){--paper:#090E22;--surface:#111934;--rule:#1E2850;--rule2:#34406E;--soft:#18204A;--xsn:#F8E8A8}}
+:root[data-theme="dark"][data-deco="xgold"]{--paper:#090E22;--surface:#111934;--rule:#1E2850;--rule2:#34406E;--soft:#18204A;--xsn:#F8E8A8}
+:root[data-deco] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.6;
+  background-image:radial-gradient(circle,var(--xsn) 1.2px,transparent 1.8px),radial-gradient(circle,var(--xsn) 1px,transparent 1.5px),radial-gradient(circle,var(--xsn) 1.6px,transparent 2.2px);
   background-size:120px 140px,90px 110px,170px 190px;background-position:0 0,40px 60px,80px 20px;animation:xdsnow 18s linear infinite}
-@media (prefers-color-scheme:light){:root[data-deco="xmas"]:not([data-theme="dark"]) body::before{background-image:radial-gradient(circle,#E2CFC2 1.2px,transparent 1.8px),radial-gradient(circle,#E8D8CC 1px,transparent 1.5px),radial-gradient(circle,#DCC8BA 1.6px,transparent 2.2px)}}
-:root[data-theme="light"][data-deco="xmas"] body::before{background-image:radial-gradient(circle,#E2CFC2 1.2px,transparent 1.8px),radial-gradient(circle,#E8D8CC 1px,transparent 1.5px),radial-gradient(circle,#DCC8BA 1.6px,transparent 2.2px)}
 @keyframes xdsnow{to{background-position:0 140px,40px 170px,80px 210px}}
-[data-deco="xmas"] .top{border-bottom:0}
-[data-deco="xmas"] .top::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:12px;pointer-events:none;
-  background-image:radial-gradient(circle at 6px 8px,#F84848 3px,transparent 3.6px),radial-gradient(circle at 18px 9px,#F8D030 3px,transparent 3.6px),radial-gradient(circle at 30px 8px,#3FA46A 3px,transparent 3.6px),radial-gradient(circle at 42px 9px,#58A8F8 3px,transparent 3.6px),linear-gradient(#2E5442,#2E5442);
+:root[data-deco] .top{border-bottom:0}
+:root[data-deco] .top::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:12px;pointer-events:none;
+  background-image:radial-gradient(circle at 6px 8px,var(--xb1) 3px,transparent 3.6px),radial-gradient(circle at 18px 9px,var(--xb2) 3px,transparent 3.6px),radial-gradient(circle at 30px 8px,var(--xb3) 3px,transparent 3.6px),radial-gradient(circle at 42px 9px,var(--xb4) 3px,transparent 3.6px),linear-gradient(var(--xw),var(--xw));
   background-size:48px 12px,48px 12px,48px 12px,48px 12px,100% 1px;background-repeat:repeat-x;background-position:0 0,0 0,0 0,0 0,0 4px;animation:xdlight 1.6s steps(2) infinite}
 @keyframes xdlight{50%{filter:brightness(1.35) saturate(1.2)}}
-[data-deco="xmas"] .card:not(.timer):not(.pxcard):not([data-card=pet]){background-color:var(--surface);background-image:repeating-linear-gradient(135deg,#C42A36 0 7px,#FFFFFF 7px 14px);background-size:100% 4px;background-repeat:no-repeat;background-position:0 0}
-[data-deco="xmas"] .timer::before{content:"";position:absolute;left:0;right:0;top:0;width:auto;height:14px;border-radius:0;border:0;pointer-events:none;
+:root[data-deco] .card:not(.timer):not(.pxcard):not([data-card=pet]){background-color:var(--surface);background-image:repeating-linear-gradient(135deg,var(--xs1) 0 7px,var(--xs2) 7px 14px);background-size:100% 4px;background-repeat:no-repeat;background-position:0 0}
+:root[data-deco="xginger"] .card:not(.timer):not(.pxcard):not([data-card=pet]){background-image:linear-gradient(var(--xs1),var(--xs1)),repeating-linear-gradient(135deg,transparent 0 3px,#FFFFFF 3px 5px,transparent 5px 8px);background-size:100% 3px,100% 6px;background-position:0 0,0 3px} /* 쿠키 위 설탕 장식 지그재그 */
+:root[data-deco] .timer::before{content:"";position:absolute;left:0;right:0;top:0;width:auto;height:14px;border-radius:0;border:0;pointer-events:none;
   background:radial-gradient(circle at 11px 0,#FFFFFF 10px,transparent 10.5px) 0 0/22px 14px repeat-x,linear-gradient(#FFFFFF,#FFFFFF) 0 0/100% 4px no-repeat;opacity:.95}
-[data-deco="xmas"] .timer::after{content:"🎄";position:absolute;right:14px;top:18px;left:auto;bottom:auto;width:auto;height:auto;border:0;border-radius:0;background:none;font-size:1.5rem;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-[data-deco="xmas"] .timer[data-rest]::after{content:"☃️"}
-[data-deco="xmas"] input[type=checkbox]{accent-color:#1F7A4A}
+:root[data-deco="xgold"] .timer::before{background:radial-gradient(circle,#F8D860 1.2px,transparent 1.8px) 0 0/26px 20px,radial-gradient(circle,#FFF4C8 1px,transparent 1.5px) 13px 10px/26px 20px;height:100%;opacity:.5} /* 금빛 밤: 눈 대신 반짝이는 별 */
+:root[data-deco] .timer::after{content:var(--xe);position:absolute;right:14px;top:18px;left:auto;bottom:auto;width:auto;height:auto;border:0;border-radius:0;background:none;font-size:1.5rem;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+:root[data-deco] .timer[data-rest]::after{content:var(--xer)}
+:root[data-deco] input[type=checkbox]{accent-color:var(--xcb)}
 .looks.off{opacity:.4;pointer-events:none}
-@media (prefers-reduced-motion:reduce){[data-deco="xmas"] body::before,[data-deco="xmas"] .top::after{animation:none}}
+@media (prefers-reduced-motion:reduce){:root[data-deco] body::before,:root[data-deco] .top::after{animation:none}}
 </style>
 </head>
 <body>
@@ -1024,8 +1033,8 @@ const ACC={blue:[TR('파랑'),'#2B5BE0','#7CA4FF','#1B378F','#2B5BE0','#4F8BF7']
   mint:mkAcc(TR('민트'),'#1FA67A'),green:[TR('초록'),'#2E8B57','#6FD39A','#1C5A3A','#2E8B57','#58B783'],olive:mkAcc(TR('올리브'),'#7A8B2E'),amber:mkAcc(TR('노랑'),'#B98200'),
   orange:[TR('주황'),'#D9682B','#FFA36B','#8F3F14','#D9682B','#F0935C'],coral:mkAcc(TR('산호'),'#E8695A'),red:mkAcc(TR('빨강'),'#D64545'),rose:[TR('분홍'),'#D6457A','#FF8FB4','#8E2550','#D6457A','#F07BA3'],
   plum:mkAcc(TR('자주'),'#A23BB5'),violet:[TR('보라'),'#6246D9','#A995FF','#3B2A94','#6246D9','#8E74F5'],brown:mkAcc(TR('갈색'),'#8A5A3C'),slate:[TR('회색'),'#3D4A66','#A9B6D3','#232C40','#3D4A66','#66769A'],black:mkAcc(TR('검정'),'#262A33')};
-const XMAS_ACC=['크리스마스','#C42A36','#FF8A8A','#7A1420','#C42A36','#E0484F'];
-const accNow=()=>cfg('deco')==='xmas'?XMAS_ACC:cfg('accent')==='custom'&&/^#[0-9a-f]{6}$/i.test(cfg('accentHex')||'')?mkAcc(TR('직접 고른 색'),cfg('accentHex')):ACC[cfg('accent')]||ACC.blue;
+const XDECO={"xmas": {"e": "🎄", "acc": ["클래식", "#C42A36", "#FF8A8A", "#7A1420", "#C42A36", "#E0484F"], "rest": ["#145A3A", "#1F7A4A", "#3FA46A"]}, "xsnow": {"e": "❄️", "acc": ["눈꽃", "#2F7FD0", "#8EC4FF", "#1C4E8C", "#2F7FD0", "#6AB0F0"], "rest": ["#4A5A9E", "#6676C0", "#8C9AE0"]}, "xginger": {"e": "🍪", "acc": ["진저브레드", "#A85A26", "#F0B27A", "#6A3412", "#A85A26", "#D0884A"], "rest": ["#A83A52", "#C8566E", "#E888A0"]}, "xgold": {"e": "✨", "acc": ["금빛 밤", "#B8860B", "#F0C860", "#121A3C", "#1E2A5A", "#34448A"], "rest": ["#3A2E6A", "#584A9A", "#7E6EC0"]}}; // 크리스마스 꾸미기 스타일: 강조·타이머 색, 휴식 색
+const accNow=()=>XDECO[cfg('deco')]?XDECO[cfg('deco')].acc:cfg('accent')==='custom'&&/^#[0-9a-f]{6}$/i.test(cfg('accentHex')||'')?mkAcc(TR('직접 고른 색'),cfg('accentHex')):ACC[cfg('accent')]||ACC.blue;
 const SYSF='"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 const FONTS={plex:[TR('기본'),'','"IBM Plex Sans KR",'+SYSF,'"Outfit","IBM Plex Sans KR",'+SYSF],noto:[TR('노토 산스'),'Noto+Sans+KR:wght@400;500;700','"Noto Sans KR",'+SYSF],
   dodum:[TR('고운돋움'),'Gowun+Dodum','"Gowun Dodum",'+SYSF],batang:[TR('고운바탕'),'Gowun+Batang:wght@400;700','"Gowun Batang","Nanum Myeongjo",Batang,serif']};
@@ -1038,7 +1047,7 @@ function applyLook(){
   // 휴식 색도 테마 색에서 만듦: 같은 계열이되 집중보다 밝고 부드럽게 (그래서 테마를 바꾸면 휴식 화면도 같이 바뀜)
   const rb=c[4], rest=pale?[mixHex(c0[1],W,.12),mixHex(c0[1],W,.35),mixHex(c0[1],W,.55)]:[readable(mixHex(rb,'#000000',.18),W,4.5,K),readable(mixHex(rb,'#ffffff',.2),W,3.5,K),readable(mixHex(rb,'#ffffff',.42),W,3,K)];
   [1,2,3].forEach(i=>st.setProperty('--r'+i,rest[i-1]));
-  if(cfg('deco')==='xmas'){r.dataset.deco='xmas'; ['#145A3A','#1F7A4A','#3FA46A'].forEach((c2,i)=>st.setProperty('--r'+(i+1),c2))} else delete r.dataset.deco; // 크리스마스 꾸미기: 집중은 빨강, 휴식은 초록
+  {const X=XDECO[cfg('deco')]; if(X){r.dataset.deco=cfg('deco'); X.rest.forEach((c2,i)=>st.setProperty('--r'+(i+1),c2))} else delete r.dataset.deco} // 크리스마스 꾸미기: 스타일마다 집중·휴식 색
   const k=FONTS[cfg('font')]?cfg('font'):'plex', f=FONTS[k];
   if(f[1]&&!document.querySelector('link[data-f="'+k+'"]')){const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+f[1]+'&display=swap'; l.dataset.f=k; document.head.append(l)}
   st.setProperty('--sans',f[2]); st.setProperty('--serif',f[3]||f[2]);
@@ -2509,8 +2518,8 @@ function renderSet(){
       h('label',null,'언어 · Language',h('div',{class:'seg wrap'},[['ko','한국어'],['en','English']].map(o=>h('button',{'aria-pressed':String(LANG===o[0]),onclick:()=>{if(LANG===o[0]) return;
         S.settings.v.lang=o[0]; S.settings.m=Date.now(); S.dirty.settings=1; saveLocal(); schedulePush(1); toast(o[0]==='en'?'Switching to English…':'한국어로 바꾸는 중…'); setTimeout(()=>location.reload(),1500)}},o[1])))),
       h('label',null,TR('밝기'),segOf('theme',[['auto',TR('기기 설정 따름')],['light',TR('밝게')],['dark',TR('어둡게')]])),
-      h('label',null,TR('꾸미기'),segOf('deco',[['none',TR('기본')],['xmas','🎄 '+TR('크리스마스')]])),
-      h('label',null,TR('색상'),h('span',{class:'looks'+(cfg('deco')==='xmas'?' off':'')},Object.keys(ACC).map(k=>h('button',{style:'--a:'+ACC[k][3]+';--b:'+ACC[k][5],'aria-pressed':String(cfg('accent')===k),'aria-label':ACC[k][0],title:ACC[k][0],onclick:()=>setCfg('accent',k)})))),
+      h('label',null,TR('꾸미기'),segOf('deco',[['none',TR('기본')]].concat(Object.keys(XDECO).map(k=>[k,XDECO[k].e+' '+TR({xmas:'클래식',xsnow:'눈꽃',xginger:'진저브레드',xgold:'금빛 밤'}[k])])))),
+      h('label',null,TR('색상'),h('span',{class:'looks'+(XDECO[cfg('deco')]?' off':'')},Object.keys(ACC).map(k=>h('button',{style:'--a:'+ACC[k][3]+';--b:'+ACC[k][5],'aria-pressed':String(cfg('accent')===k),'aria-label':ACC[k][0],title:ACC[k][0],onclick:()=>setCfg('accent',k)})))),
       h('label',null,TR('직접 고르기'),h('span',{class:'row'},cfg('accent')==='custom'?h('span',{class:'small muted'},TR('지금 쓰는 색')):null,h('input',{type:'color',value:cfg('accent')==='custom'?cfg('accentHex'):accNow()[1],'aria-label':TR('색 직접 고르기'),style:'width:3.2rem;padding:.15rem',onchange:e=>{S.settings.v.accentHex=e.target.value; setCfg('accent','custom')}}))),
       h('label',null,TR('글꼴'),segOf('font',Object.keys(FONTS).map(k=>[k,FONTS[k][0]]))),
       h('label',null,TR('내 캐릭터'),h('span',{class:'row'},meAv()?meSVG(32):null,h('button',{onclick:meDlg},meAv()?TR('나 꾸미기'):TR('만들기')))),
@@ -8262,7 +8271,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v243'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v244'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
