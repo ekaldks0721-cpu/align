@@ -847,6 +847,11 @@ li.eating{position:relative} li.eating .ktitle{animation:teat 1.4s steps(6) forw
 :root[data-deco] section.card[data-card=tasks]:not(.timer):not(.pxcard):not([data-card=pet]){background-image:repeating-linear-gradient(135deg,var(--xs1) 0 7px,var(--xs2) 7px 14px),var(--xgar);background-size:100% 4px,64px 20px;background-repeat:no-repeat,repeat-x;background-position:0 0,0 calc(100% - 4px);padding-bottom:2.2rem}
 :root[data-deco] .tabs button{position:relative}
 :root[data-deco] .tabs button[aria-selected=true]::after{content:"";position:absolute;top:2px;right:6px;width:11px;height:11px;background:var(--xh) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:16px;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:0;padding:.55rem .8rem;background:var(--surface);border:1px solid var(--accent);border-radius:14px;box-shadow:0 8px 24px rgba(20,48,120,.18)}
+@media (max-width:520px){.selbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
+#v-dash:has(.selbar){padding-bottom:5rem}
+li.lt.picked,.list li.picked{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+input.selbox{accent-color:var(--accent)}
 .looks.off{opacity:.4;pointer-events:none}
 @media (prefers-reduced-motion:reduce){:root[data-deco] body::before,:root[data-deco] .top::after{animation:none}}
 </style>
@@ -2839,16 +2844,18 @@ function ltDrag(e,el,g){ // 카드를 끌어 다른 우선순위 칸으로 (놓�
     end:()=>{tidy(); if(!tgt) return; const ids=tgt.ids.slice(); ids.splice(tgt.idx,0,g.id); ids.forEach((id,i)=>{const it=ltOf(id); if(it&&((it.quad||'')!==tgt.q||it.o!==i)) put('ltasks',Object.assign(clone(it),{quad:tgt.q,o:i}))}); render()},
     cancel:tidy},{instant:!!e.target.closest('.grip2')});
 }
+let dSel=null, selDone=false; // 대시보드에서 여러 개 골라 지우기 (고르는 중이면 id 모음)
 function renderDash(){
   const all=ltAll(), act=all.filter(g=>g.status!=='done'), done=all.filter(g=>g.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)), ST=ltStats(), tk=keyOf(new Date());
   const fT=h('input',{type:'text',placeholder:TR('오래 걸리는 일, 나중에 할 일을 적어 두세요'),maxlength:120,style:'flex:1;min-width:12rem','aria-label':TR('장기 할 일')}), fS=h('select',{'aria-label':TR('항목')},h('option',{value:''},TR('항목 없음')),subOptions(null)), fDue=h('input',{type:'date','aria-label':TR('마감 날짜'),title:TR('마감 날짜 (선택)')}), fQ=h('select',{'aria-label':TR('우선순위')},h('option',{value:''},TR('분류 전')),QUADS.map(q=>h('option',{value:q[0]},q[1])));
   const add=()=>{const title=fT.value.trim(); if(!title){fT.focus(); return} put('ltasks',{id:uid(),title,sub:fS.value,due:fDue.value||'',quad:fQ.value,status:'todo',note:'',o:Date.now()}); render(); const n=$('#v-dash .addrow input[type=text]'); if(n) n.focus()};
   fT.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing) add()});
+  const selToggle=id=>{dSel.has(id)?dSel.delete(id):dSel.add(id); renderDash()}, selBox=g=>h('input',{type:'checkbox',class:'selbox',checked:dSel.has(g.id),'aria-label':g.title+TR(" 고르기"),onchange:()=>selToggle(g.id)});
   const card=g=>{const s=ST[g.id]||{n:0,done:0,sec:0}, dd=g.due?dayDiff(tk,g.due):null, sb=g.sub&&sub(g.sub).id?sub(g.sub):null;
-    return h('li',{class:'lt','data-id':g.id},
+    return h('li',{class:'lt'+(dSel&&dSel.has(g.id)?' picked':''),'data-id':g.id},
       h('button',{class:'grip2','aria-label':g.title+TR(' 옮기기'),title:TR('끌어서 옮기기 · 누르면 칸 고르기'),onclick:()=>ltMoveDlg(g)},'⠿'),
-      h('input',{type:'checkbox','aria-label':g.title+TR(' 완료'),title:TR('완료하면 우선순위 칸에서 빠져요'),onchange:()=>{put('ltasks',Object.assign(clone(g),{status:'done',doneAt:Date.now()})); rewardGoal(g); render(); toast('"'+g.title+TR('" 완료! 우선순위 칸에서 뺐어요.'))}}),
-      h('div',{class:'ltb'},h('button',{class:'ltt',title:TR('열어서 고치기'),onclick:()=>ltDlg(g)},g.title),
+      dSel?selBox(g):h('input',{type:'checkbox','aria-label':g.title+TR(' 완료'),title:TR('완료하면 우선순위 칸에서 빠져요'),onchange:()=>{put('ltasks',Object.assign(clone(g),{status:'done',doneAt:Date.now()})); rewardGoal(g); render(); toast('"'+g.title+TR('" 완료! 우선순위 칸에서 뺐어요.'))}}),
+      h('div',{class:'ltb'},h('button',{class:'ltt',title:dSel?TR("눌러서 고르기"):TR('열어서 고치기'),onclick:()=>dSel?selToggle(g.id):ltDlg(g)},g.title),
         h('div',{class:'ltm'},h('button',{class:'pill'+(g.status==='doing'?' on':''),title:TR('눌러서 진행 여부 바꾸기'),onclick:()=>{put('ltasks',Object.assign(clone(g),{status:g.status==='doing'?'todo':'doing'})); render()}},g.status==='doing'?TR('진행 중'):TR('시작 전')),
           sb?h('span',null,h('i',{class:'dot',style:'background:'+sb.color}),' '+sb.name):null,
           g.due?h('span',{class:dd<0?'late':dd<=3?'soon':''},TR('마감 ')+mdOf(g.due)+' ('+(dd>0?'D-'+dd:dd===0?TR('오늘'):'D+'+(-dd))+')'):null,
@@ -2862,14 +2869,19 @@ function renderDash(){
     h('p',{class:'small muted',style:'margin:0 .3rem'},TR('아이젠하워 매트릭스: 위쪽은 중요한 일, 아래쪽은 덜 중요한 일이에요. 왼쪽은 급한 일, 오른쪽은 급하지 않은 일이에요. 카드 왼쪽의 손잡이(⠿)나 제목을 끌어서 칸을 옮기세요. 손잡이를 누르기만 하면 옮길 칸을 고를 수 있어요.')),
     h('div',{class:'matrix'},QUADS.map(q=>h('section',{class:'card quad','data-q':q[0],style:'--qc:'+q[3]},h('div',{class:'row'},h('h2',null,q[1]),h('span',{class:'small muted'},q[2]),h('span',{class:'chip sp'},act.filter(g=>g.quad===q[0]).length+TR('개'))),zone(q[0])))));
   // 손잡이, 제목, 빈 곳 어디서든 끌 수 있음 (체크 상자, 진행 버튼, 추가 버튼만 제외)
-  wrap.addEventListener('pointerdown',e=>{const el=e.target.closest('li.lt'); if(!el||e.target.closest('input,select,a,.pill,.lta')) return; const g=ltOf(el.dataset.id); if(!g) return; if(e.pointerType==='mouse') e.preventDefault(); ltDrag(e,el,g)});
+  wrap.addEventListener('pointerdown',e=>{if(dSel) return; const el=e.target.closest('li.lt'); if(!el||e.target.closest('input,select,a,.pill,.lta')) return; const g=ltOf(el.dataset.id); if(!g) return; if(e.pointerType==='mouse') e.preventDefault(); ltDrag(e,el,g)});
   $('#v-dash').replaceChildren(
     h('div',{class:'dayhead'},h('span',{class:'hello'},TR('오래 걸리는 일과 우선순위')),h('span',{class:'date'},TR('대시보드')),h('span',{class:'chips sp'},h('span',{class:'chip'},TR('진행 중 ')+act.filter(g=>g.status==='doing').length+TR('개')),soon?h('span',{class:'chip'},TR('7일 안에 마감 ')+soon+TR('개')):null,done.length?h('span',{class:'chip'},TR('완료 ')+done.length+TR('개')):null)),
+    all.length&&!dSel?h('div',{class:'row',style:'justify-content:flex-end;margin:-.3rem 0 .5rem'},h('button',{class:'quiet',onclick:()=>{dSel=new Set(); renderDash()}},'☑ '+TR("여러 개 골라 지우기"))):'',
+    dSel?h('div',{class:'selbar',role:'toolbar','aria-label':TR("고른 할 일")},h('b',{class:'num'},TR("{n}개 고름").replace('{n}',dSel.size)),
+      h('button',{class:'quiet',onclick:()=>{const vis=all.filter(g=>g.status!=='done'||selDone); const allOn=vis.every(g=>dSel.has(g.id)); vis.forEach(g=>allOn?dSel.delete(g.id):dSel.add(g.id)); renderDash()}},TR("모두 고르기")),
+      h('span',{class:'sp'}),h('button',{onclick:()=>{dSel=null; renderDash()}},TR('취소')),
+      h('button',{class:'danger',disabled:!dSel.size,onclick:async()=>{const n=dSel.size; if(!n) return; if(!await ask(TR("고른 할 일 {n}개를 지울까요?").replace('{n}',n),TR('이미 다른 탭에 추가해 둔 할 일과 일정은 지워지지 않고 그대로 남아요.'),TR('지우기'))) return; [...dSel].forEach(id=>del('ltasks',id)); dSel=null; render(); toast(TR("{n}개를 지웠어요").replace('{n}',n))}},TR('지우기'))):'',
     h('section',{class:'card'},h('div',{class:'addrow'},fT,fS,fDue,fQ,h('button',{class:'primary',onclick:add},TR('추가'))),
       all.length?null:h('p',{class:'small muted',style:'margin:.7rem 0 0'},TR('여기에 적어 둔 일은 날짜에 묶이지 않아요. 우선순위 칸에 나눠 두었다가, 할 때가 되면 "＋오늘"로 오늘 탭의 할 일로 꺼내거나 "⋯"로 캘린더와 시간표에 넣으세요.'))),
     wrap,
-    done.length?h('section',{class:'card'},h('details',{class:'arch',style:'border-top:0;margin-top:0;padding-top:0'},h('summary',null,TR('완료한 일 ')+done.length+TR('개')),
-      h('ul',{class:'list'},done.slice(0,100).map(g=>{const s=ST[g.id]||{n:0,done:0,sec:0}; return h('li',{style:'flex-wrap:wrap'},h('span',{style:'flex:1;min-width:8rem;text-decoration:line-through;color:var(--ink2)'},g.title),h('span',{class:'small muted num'},(g.doneAt?mdOf(keyOf(new Date(g.doneAt)))+TR(' 완료'):'')+(s.sec>=60?TR(' · 누적 ')+hmD(s.sec):'')),
+    done.length?h('section',{class:'card'},h('details',{class:'arch',style:'border-top:0;margin-top:0;padding-top:0',open:!!(dSel&&selDone),ontoggle:e=>{if(dSel){selDone=e.target.open}}},h('summary',null,TR('완료한 일 ')+done.length+TR('개')),
+      h('ul',{class:'list'},done.slice(0,100).map(g=>{const s=ST[g.id]||{n:0,done:0,sec:0}; return h('li',{style:'flex-wrap:wrap',class:dSel&&dSel.has(g.id)?'picked':''},dSel?selBox(g):null,h('span',{style:'flex:1;min-width:8rem;text-decoration:line-through;color:var(--ink2)'},g.title),h('span',{class:'small muted num'},(g.doneAt?mdOf(keyOf(new Date(g.doneAt)))+TR(' 완료'):'')+(s.sec>=60?TR(' · 누적 ')+hmD(s.sec):'')),
         h('button',{class:'quiet',onclick:()=>{const it=clone(g); it.status='doing'; delete it.doneAt; put('ltasks',it); render()}},TR('되돌리기')),h('button',{class:'quiet','aria-label':TR('지우기'),onclick:()=>{del('ltasks',g.id); render()}},'×'))})))):'');
 }
 
@@ -6812,6 +6824,7 @@ function syncPetState(){ // 타이머 상태를 위젯이 알 수 있게 (집중
   if(sig===stSig) return; stSig=sig; put('petstate',{id:'s',run,focus:run&&isFocus(),end,t:Date.now()});
 }
 function showView(v){ // 탭이 없는 화면(코인·동물)도 같은 방식으로 열기
+  if(v!=='dash') dSel=null; // 다른 탭으로 가면 고르기는 끝나요
   jFlush(); rvFlush(); memoFlush(); if(editing){editing=false; applyLayout(true); paintEdit()} view=v;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v); if(v==='today') viewDate=today(); if(v==='diary') renderDiary(true); else render(); enter(v); window.scrollTo(0,0);
@@ -8310,7 +8323,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v250'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v251'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
