@@ -1,15 +1,26 @@
 // Align 오프라인 지원: 앱 파일은 미리 저장해 두고, 인터넷이 되면 새 버전을 받아 옴
-const CACHE = 'align-v253';
+const CACHE = 'align-v254';
 const APP = ['./', './index.html', './manifest.webmanifest', './i18n-en.js', './trip-art.js', './firebase-config.js', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './fonts/Galmuri11.woff2', './fonts/Galmuri11-Bold.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
+// 글꼴은 버전과 상관없이 따로 오래 보관해요 (버전이 바뀔 때마다 지워지면, 인터넷이 끊겼을 때 한글 일부만 다른 글꼴로 보여 깨진 것처럼 보여요)
+const FONTS = 'align-fonts-v1';
+const isFont = url => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith('align-') && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const fc = await caches.open(FONTS);
+    for (const k of await caches.keys()) {
+      if (!k.startsWith('align-') || k === CACHE || k === FONTS) continue;
+      const c = await caches.open(k); // 예전 캐시에 있던 글꼴은 옮겨 두고 지워요
+      for (const r of await c.keys()) if (isFont(new URL(r.url))) { const res = await c.match(r); if (res) await fc.put(r, res); }
+      await caches.delete(k);
+    }
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', e => {
@@ -28,9 +39,19 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // 글꼴(Google Fonts), 동기화 프로그램(Firebase), 앱 파일: 저장해 둔 것을 바로 쓰고 뒤에서 새로 받아 둠
+  // 글꼴: 한 번 받은 조각(woff2)은 바뀌지 않으니 저장해 둔 걸 그대로, 글꼴 목록(CSS)은 저장해 둔 걸 쓰고 뒤에서 새로 받아 둠
+  if (isFont(url)) {
+    e.respondWith(caches.open(FONTS).then(c => c.match(req).then(hit => {
+      if (hit && url.hostname === 'fonts.gstatic.com') return hit;
+      const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit || Response.error());
+      return hit || net;
+    })));
+    return;
+  }
+
+  // 동기화 프로그램(Firebase), 앱 파일: 저장해 둔 것을 바로 쓰고 뒤에서 새로 받아 둠
   const fbSdk = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
-  if (url.origin === location.origin || fbSdk || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+  if (url.origin === location.origin || fbSdk) {
     e.respondWith(caches.open(CACHE).then(c => c.match(req).then(hit => {
       const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net;
