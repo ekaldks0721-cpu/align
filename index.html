@@ -849,8 +849,8 @@ li.eating{position:relative} li.eating .ktitle{animation:teat 1.4s steps(6) forw
 :root[data-deco] .tabs button[aria-selected=true]::after{content:"";position:absolute;top:2px;right:6px;width:11px;height:11px;background:var(--xh) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}
 .selbar{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));bottom:16px;z-index:40;display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:0;padding:.55rem .8rem;background:var(--surface);border:1px solid var(--accent);border-radius:14px;box-shadow:0 8px 24px rgba(20,48,120,.18)}
 @media (max-width:520px){.selbar{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
-#v-dash:has(.selbar){padding-bottom:5rem}
-li.lt.picked,.list li.picked{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
+#v-dash:has(.selbar),#v-today:has(.selbar){padding-bottom:5rem}
+li.lt.picked,.list li.picked,#k-list li.picked{outline:2px solid var(--accent);outline-offset:-2px;background:var(--soft)}
 input.selbox{accent-color:var(--accent)}
 .looks.off{opacity:.4;pointer-events:none}
 @media (prefers-reduced-motion:reduce){:root[data-deco] body::before,:root[data-deco] .top::after{animation:none}}
@@ -1771,6 +1771,7 @@ function repListDlg(){const rk=repRanks(), rs=items('repeats').slice().sort((a,b
     [h('button',{onclick:closeDlg},TR('닫기')),h('button',{class:'primary',onclick:()=>repDlg(null)},TR('반복 할 일 추가'))]);
 }
 $('#k-reps').onclick=repListDlg;
+let kSel=null; // 오늘 탭에서 여러 개 골라 지우기 (고르는 중이면 id 모음)
 function renderTasks(){
   if(kDragging) return; // 끄는 중에 동기화로 목록이 다시 그려지지 않게
   ensureRepeats(viewDate); const nRep=items('repeats').length, kr=$('#k-reps'); kr.hidden=!nRep; kr.textContent=TR('반복 할 일 ')+nRep+TR('개 관리');
@@ -1780,11 +1781,12 @@ function renderTasks(){
   const actOf={}; sess.forEach(x=>{if(x.task) actOf[x.task]=(actOf[x.task]||0)+sessDur(x)});
   const sumE=ts.reduce((a,t)=>a+estOf(t),0), sumA=ts.reduce((a,t)=>a+(actOf[t.id]||0),0);
   $('#k-sum').textContent=ts.length?ts.filter(t=>t.done).length+' / '+ts.length+TR(' 완료')+(sumE||sumA?TR(', 실제 ')+fmtHMS(sumA)+(sumE?TR(' / 예상 ')+fmtHMS(sumE):''):''):'';
+  const kToggle=id=>{kSel.has(id)?kSel.delete(id):kSel.add(id); renderTasks()};
   const taskRow=t=>{
     const mine=sess.filter(s=>s.task===t.id), n=mine.filter(s=>s.kind==='pomo').length, tot=mine.reduce((a,s)=>a+sessDur(s),0);
-    return h('li',{class:t.done?'done':'','data-id':t.id},h('button',{class:'kgrip','aria-label':TR('끌어서 순서 바꾸기 (위·아래 화살표 키로도 옮길 수 있어요)'),title:TR('끌어서 순서 바꾸기'),onpointerdown:e=>kDrag(e,kSaveOrder),onkeydown:e=>kKey(e,kSaveOrder)},'⋮⋮'),
-      h('input',{type:'checkbox',checked:!!t.done,'aria-label':TR('완료'),onchange:e=>{const it=clone(t); it.done=e.target.checked; it.doneAt=it.done?Date.now():null; put('tasks-'+t.date.slice(0,7),it); rewardTask(it,it.done); render()}}),
-      h('span',{class:'t'},h('span',null,h('button',{class:'ktitle',title:TR('할 일 고치기'),onclick:()=>taskDlg(t)},t.title),t.rep?h('span',{class:'small muted',title:TR('반복 할 일')},' ↻'):null,t.orig&&t.orig!==t.date?h('span',{class:'small muted',title:TR('처음 계획한 날 ')+t.orig},' ↷ '+mdOf(t.orig)+TR('에서')+(t.moves>1?TR(' (미룸 ')+t.moves+TR('회)'):'')):null),
+    return h('li',{class:(t.done?'done':'')+(kSel&&kSel.has(t.id)?' picked':''),'data-id':t.id},h('button',{class:'kgrip','aria-label':TR('끌어서 순서 바꾸기 (위·아래 화살표 키로도 옮길 수 있어요)'),title:TR('끌어서 순서 바꾸기'),onpointerdown:e=>{if(!kSel) kDrag(e,kSaveOrder)},onkeydown:e=>{if(!kSel) kKey(e,kSaveOrder)}},'⋮⋮'),
+      kSel?h('input',{type:'checkbox',class:'selbox',checked:kSel.has(t.id),'aria-label':t.title+TR(' 고르기'),onchange:()=>kToggle(t.id)}):h('input',{type:'checkbox',checked:!!t.done,'aria-label':TR('완료'),onchange:e=>{const it=clone(t); it.done=e.target.checked; it.doneAt=it.done?Date.now():null; put('tasks-'+t.date.slice(0,7),it); rewardTask(it,it.done); render()}}),
+      h('span',{class:'t'},h('span',null,h('button',{class:'ktitle',title:kSel?TR('눌러서 고르기'):TR('할 일 고치기'),onclick:()=>kSel?kToggle(t.id):taskDlg(t)},t.title),t.rep?h('span',{class:'small muted',title:TR('반복 할 일')},' ↻'):null,t.orig&&t.orig!==t.date?h('span',{class:'small muted',title:TR('처음 계획한 날 ')+t.orig},' ↷ '+mdOf(t.orig)+TR('에서')+(t.moves>1?TR(' (미룸 ')+t.moves+TR('회)'):'')):null),
         t.due?(()=>{const el=h('span',{}); el._t=t; paintDue(el); return el})():null,
       hasPlan(t)?h('span',{class:'tplan num'},TR('🕘 배정 ')+planLabel(t),h('button',{class:'quiet',style:'min-height:0;min-width:0;padding:0 .45em;margin-left:.25rem','aria-label':TR('시간 배정 지우기'),title:TR('시간 배정 지우기'),onclick:()=>{retask(t,{planS:null,planE:null}); render(); toast(TR('시간 배정을 지웠어요'))}},'×')):null,
       t.lt&&ltOf(t.lt)?h('button',{class:'tgoal',title:TR('대시보드의 장기 할 일 열기'),onclick:()=>ltDlg(ltOf(t.lt))},'↗ '+ltOf(t.lt).title):null,
@@ -1797,6 +1799,13 @@ function renderTasks(){
       h('div',{class:'kch'},g.id?h('button',{class:'kgrip','aria-label':'"'+g.name+TR('" 카테고리를 끌어서 순서 바꾸기 (위·아래 화살표 키로도 옮길 수 있어요)'),title:TR('끌어서 카테고리 순서 바꾸기'),onpointerdown:e=>kDrag(e,kSaveCatOrder),onkeydown:e=>kKey(e,kSaveCatOrder)},'⋮⋮'):null,g.name,h('span',{class:'n num'},g.done+' / '+g.n)),
       g.subs.map(sg=>[sg.showHead?h('div',{class:'ksh'},h('i',{class:'dot',style:'background:'+sg.color}),sg.name):null,
         h('ul',{class:'kgl',style:'--c:'+sg.color},sg.tasks.map(taskRow))]))):[h('li',{class:'empty art'},TR('아직 할 일이 없어요. 아래에 적고 예상 시간을 정해 추가한 뒤, ▶를 누르면 타이머가 그 할 일에 맞춰져요. 왼쪽 ⋮⋮를 끌면 순서를 바꿀 수 있어요.'))]));
+  {let c=$('#k-selctl'); if(!c){c=h('div',{id:'k-selctl'}); list.parentNode.insertBefore(c,list)} // 여러 개 골라 지우기
+    if(kSel){const ids=new Set(ts.map(t=>t.id)); [...kSel].forEach(id=>{if(!ids.has(id)) kSel.delete(id)})}
+    c.replaceChildren(!ts.length?'':!kSel?h('div',{class:'row',style:'justify-content:flex-end;margin:0 0 .3rem'},h('button',{class:'quiet',onclick:()=>{kSel=new Set(); renderTasks()}},'☑ '+TR('여러 개 골라 지우기'))):
+      h('div',{class:'selbar',role:'toolbar','aria-label':TR("고른 할 일")},h('b',{class:'num'},TR('{n}개 고름').replace('{n}',kSel.size)),
+        h('button',{class:'quiet',onclick:()=>{const allOn=ts.every(t=>kSel.has(t.id)); ts.forEach(t=>allOn?kSel.delete(t.id):kSel.add(t.id)); renderTasks()}},TR('모두 고르기')),
+        h('span',{class:'sp'}),h('button',{onclick:()=>{kSel=null; renderTasks()}},TR('취소')),
+        h('button',{class:'danger',disabled:!kSel.size,onclick:async()=>{const pick=ts.filter(t=>kSel.has(t.id)), n=pick.length; if(!n) return; if(!await ask(TR('고른 할 일 {n}개를 지울까요?').replace('{n}',n),TR("반복 할 일은 이 날 것만 지워지고, 반복 설정은 그대로예요."),TR('지우기'))) return; pick.forEach(t=>del('tasks-'+t.date.slice(0,7),t.id)); kSel=null; render(); toast(TR('{n}개를 지웠어요').replace('{n}',n))}},TR('지우기'))))}
   paintYday(); paintDoodle(); palTasks(list);
   const od=viewDate===today()?pastTasks():[], carry=$('#k-carry');
   carry.hidden=!od.length; carry.textContent=TR('지난 미완료 ')+od.length+TR('개 옮기기·미루기'); carry.onclick=overdueDlg;
@@ -6824,7 +6833,7 @@ function syncPetState(){ // 타이머 상태를 위젯이 알 수 있게 (집중
   if(sig===stSig) return; stSig=sig; put('petstate',{id:'s',run,focus:run&&isFocus(),end,t:Date.now()});
 }
 function showView(v){ // 탭이 없는 화면(코인·동물)도 같은 방식으로 열기
-  if(v!=='dash') dSel=null; // 다른 탭으로 가면 고르기는 끝나요
+  if(v!=='dash') dSel=null; if(v!=='today') kSel=null; // 다른 탭으로 가면 고르기는 끝나요
   jFlush(); rvFlush(); memoFlush(); if(editing){editing=false; applyLayout(true); paintEdit()} view=v;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
   VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v); if(v==='today') viewDate=today(); if(v==='diary') renderDiary(true); else render(); enter(v); window.scrollTo(0,0);
@@ -8323,7 +8332,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v251'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v252'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
