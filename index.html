@@ -3235,19 +3235,19 @@ const SP={ // pal: 테두리, 몸, 배·얼굴, 무늬, 볼
   tiger:{n:TR('호랑이'),acts:["meat", "roar", "sleep"],pal:['#281810','#F89020','#FFF8F0','#281810','#F89090'],ear:'round',tail:'ringed',mark:'tigerstripes'},
   axolotl:{n:TR('우파루파'),acts:["swim", "float", "snack"],food:'bug',pal:['#702848','#F8B8D0','#FFE8F0','#E85890','#F87898'],ear:'gills',mark:'wide'},
   lion:{n:TR("아기 사자"),acts:['roar','wag','snack','sleep'],food:'meat',pal:["#4A2A10", "#E8B048", "#F8E0A8", "#C8682A", "#F8A080"],traits:[TR("갈기가 이제 막 자라기 시작했어요"),TR("어흥 하고 울어 보지만 아직 귀여운 소리가 나요")]},
-  elephant:{n:TR("아기 코끼리"),nomouth:1,acts:['wag','snack','sleep','cheer'],food:'apple',pal:["#3A4050", "#A8B0C0", "#D8DEE8", "#B0B8C8", "#F8B0C0"],traits:[TR("커다란 귀를 펄럭여서 부채질해요"),TR("한번 본 건 절대 잊지 않아요")]},
+  elephant:{n:TR("아기 코끼리"),wearAt:{ny:11},nomouth:1,acts:['wag','snack','sleep','cheer'],food:'apple',pal:["#3A4050", "#A8B0C0", "#D8DEE8", "#B0B8C8", "#F8B0C0"],traits:[TR("커다란 귀를 펄럭여서 부채질해요"),TR("한번 본 건 절대 잊지 않아요")]},
   giraffe:{n:TR("기린"),acts:['wag','snack','sleep'],food:'leaf',pal:["#5A3818", "#F4C860", "#F8E8B0", "#B8702A", "#F8A890"],traits:[TR("긴 목으로 높은 책장 위도 잘 봐요"),TR("점무늬는 하나도 똑같은 게 없어요")]},
   monkey:{n:TR("원숭이"),lid:'l',acts:['dance','wag','snack','cheer'],food:'orange',pal:["#4A2A18", "#9A6A40", "#F0C8A0", "#6A4028", "#F8A090"],traits:[TR("꼬리로 나뭇가지에 매달려 놀아요"),TR("바나나 껍질을 제일 잘 까요")]},
   cow:{n:TR("젖소"),eyeX:[4, 11],acts:['snack','sleep','wag'],food:'leaf',pal:["#2A2A30", "#FFFFFF", "#F8F4EC", "#2A2A30", "#F8B8C0"],traits:[TR("까만 무늬가 지도처럼 생겼어요"),TR("음메~ 하고 느긋하게 하루를 보내요")]},
-  horse:{n:TR("조랑말"),eyeX:[4],acts:['wag','snack','sleep','cheer'],food:'carrot',pal:["#3A2010", "#B07848", "#E8C8A0", "#5A3018", "#F8A890"],traits:[TR("갈기를 휘날리며 다그닥다그닥 달려요"),TR("당근만 보면 꼬리가 살랑살랑")]},
+  horse:{n:TR("조랑말"),wearAt:{top:2,cx:5},eyeX:[4],acts:['wag','snack','sleep','cheer'],food:'carrot',pal:["#3A2010", "#B07848", "#E8C8A0", "#5A3018", "#F8A890"],traits:[TR("갈기를 휘날리며 다그닥다그닥 달려요"),TR("당근만 보면 꼬리가 살랑살랑")]},
   fieldmouse:{n:TR("생쥐"),eyeX:[4, 11],dotEye:1,acts:['snack','wag','sleep'],food:'seed',pal:["#4A3A40", "#B8B0B8", "#F0E8EC", "#8A8088", "#F8A8B8"],traits:[TR("작은 몸으로 어디든 쏙 들어가요"),TR("치즈 냄새는 멀리서도 맡아요")]},
-  turtle:{n:TR("거북이"),acts:['snack','sleep','sleep'],food:'leaf',pal:["#2A4A20", "#A8C878", "#D8E8B0", "#5A9A48", "#F8A8A0"],traits:[TR("느려도 끝까지 가는 게 특기예요"),TR("졸리면 등껍질 속으로 쏙 숨어요")]},
+  turtle:{n:TR("거북이"),wearAt:{ny:8},acts:['snack','sleep','sleep'],food:'leaf',pal:["#2A4A20", "#A8C878", "#D8E8B0", "#5A9A48", "#F8A8A0"],traits:[TR("느려도 끝까지 가는 게 특기예요"),TR("졸리면 등껍질 속으로 쏙 숨어요")]},
   whale:{n:TR("아기 고래"),acts:['swim','float','sleep'],food:'fish',pal:["#1A3A6A", "#5A8AD8", "#D8ECFA", "#3A6AB8", "#F8B0C0"],traits:[TR("머리 위로 물을 뿜어 무지개를 만들어요"),TR("바닷속 노래를 아주 멀리까지 불러요")]},
   octopus:{n:TR("꼬마 문어"),acts:['swim','float','snack','sleep'],food:'fish',pal:["#6A1A3A", "#F07098", "#FFB8CC", "#C84870", "#FFD0DC"],traits:[TR("다리 여덟 개로 할 일 여덟 개를 한 번에 해요"),TR("놀라면 먹물을 퐁 뿜어요")]},
   crab:{n:TR("꽃게"),acts:['wag','snack','sleep'],food:'fish',pal:["#6A1A10", "#E85838", "#F8A880", "#C83820", "#F8C0A0"],traits:[TR("옆으로 걷는 게 제일 빨라요"),TR("집게로 브이를 그리며 인사해요")]},
   jellyfish:{n:TR("해파리"),acts:['float','float','sleep'],food:'candy',pal:["#7A4A9A", "#E8C8F8", "#FFF0FF", "#C8A0E8", "#F8B8D8"],traits:[TR("둥실둥실 물결 따라 떠다녀요"),TR("밤바다에서 은은하게 빛나요")]},
   parrot:{n:TR("앵무새"),eyeX:[6],acts:['sing','wag','snack'],food:'seed',pal:["#4A1A10", "#E83838", "#FF9090", "#3AA858", "#F8C838"],traits:[TR("들은 말을 똑같이 따라 해요"),TR("알록달록한 깃털이 자랑이에요")]},
-  flamingo:{n:TR("플라밍고"),eyeX:[7],acts:['dance','wag','sleep'],food:'fish',pal:["#6A2A3A", "#F890B0", "#FFD0DC", "#3A3A40", "#FF7090"],traits:[TR("한 다리로 서서 균형을 잡아요"),TR("새우를 먹을수록 더 분홍빛이 돼요")]},
+  flamingo:{n:TR("플라밍고"),wearAt:{cx:7,ny:8},eyeX:[7],acts:['dance','wag','sleep'],food:'fish',pal:["#6A2A3A", "#F890B0", "#FFD0DC", "#3A3A40", "#FF7090"],traits:[TR("한 다리로 서서 균형을 잡아요"),TR("새우를 먹을수록 더 분홍빛이 돼요")]},
   bat:{n:TR("꼬마 박쥐"),acts:['sleep','wag','snack'],food:'apple',pal:["#2A1A3A", "#9A8AC8", "#C8B8E8", "#3A2A50", "#F8A8C8"],traits:[TR("낮에는 거꾸로 매달려 자요"),TR("밤공부를 할 때 제일 힘이 나요")]},
   sloth:{n:TR("나무늘보"),lid:'l',acts:['sleep','sleep','snack'],food:'leaf',pal:["#4A3020", "#A88A68", "#E8D8C0", "#5A3A28", "#F8B0A0"],traits:[TR("하루에 스무 시간을 자요"),TR("천천히 해도 괜찮다고 알려 줘요")]},
   wolf:{n:TR("늑대"),eyeX:[4, 11],acts:['roar','wag','sleep','snack'],food:'meat',pal:["#2A2A38", "#8A90A8", "#E0E4EC", "#5A6078", "#F8A8B0"],traits:[TR("보름달이 뜨면 아우우 노래해요"),TR("친구를 끝까지 지키는 의리파예요")]},
@@ -3260,7 +3260,7 @@ const SP={ // pal: 테두리, 몸, 배·얼굴, 무늬, 볼
   deer:{n:TR('아기 사슴'),acts:['wag','snack','sleep'],food:'leaf',pal:['#4A2A18','#C88A50','#F4E0C0','#7A4A28','#F8A0A0'],traits:[TR("등에 하얀 점무늬가 콕콕 박혀 있어요"),TR("작은 뿔이 이제 막 돋아나고 있어요")]},
   quokka:{n:TR('쿼카'),eyeX:[4,11],acts:['cheer','wag','snack','sleep'],food:'leaf',pal:['#4A3424','#B8906A','#E8D4B8','#6A4A30','#F8A0A0'],traits:[TR("세상에서 제일 행복해 보이는 얼굴이에요"),TR("사진 찍는 걸 정말 좋아해요")]},
   shiba:{n:TR('시바견'),eyeX:[4,11],acts:['wag','toy','snack','sleep'],food:'bone',toy:'ball',pal:['#3A2010','#E89A4A','#FFF4E8','#8A4A20','#F8A0A0'],traits:[TR("동그랗게 말린 꼬리가 자랑이에요"),TR("싫으면 버티기 자세로 꼼짝도 안 해요")]},
-  capybara:{n:TR('카피바라'),extEyes:1,nomouth:1,acts:["onsen", "onsen", "snack", "sleep"],food:'orange',pal:['#3E2614','#A8784A','#D0A878','#4A2A18','#E89880']},
+  capybara:{n:TR('카피바라'),extEyes:1,wearAt:{top:-5,ey:-3,eyeX:[4,11]},nomouth:1,acts:["onsen", "onsen", "snack", "sleep"],food:'orange',pal:['#3E2614','#A8784A','#D0A878','#4A2A18','#E89880']},
   pelican:{n:TR('펠리컨'),nomouth:1,acts:["snack", "swim", "cheer"],food:'fish',pal:['#3A4050','#F8F8F4','#FFFFFF','#F8A030','#F8B8B8'],ear:'tuft',mark:'feet'},
   rock:{n:TR('돌멩이'),acts:["sleep", "sparkle"],pal:['#383C44','#9EA4AE','#B8BEC6','#7A8088','#E8A0A8'],mark:'speckle moss'},
   chul:{n:TR('철컹이'),pal:['#2A2028','#F4D0B0','#F8F8FF','#1E1A22','#F4A0A0'],body:{shirt:'l',sleeve:'l',pants:'#3A4A6A',shoes:'#F0F0F4'},mark:'stetho',acts:['cram','game','ramen','walk','sleep'],lines:'CHUL'},
@@ -3507,7 +3507,7 @@ SP.baymax.ext=(()=>{const TOP=["....oooooooo....", "...obbbbbbbbo...", "..obbEbb
     if(base==='hug'||base==='fistbump'&&f){const px=out.px||0, py=out.py||0; [[12,-2],[14,-2],[12,-1],[13,-1],[14,-1],[13,0]].forEach(([x,y])=>{if(out[py+y-3]) out[py+y-3][px+x+(base==='hug'?-6:2)]='#F05878'})} // 하트 · 바랄랄라~
     return out}})(); // 베이맥스: 작은 머리, 커다랗고 뚱뚱한 몸 (틀 밖까지), 양옆 팔, 짧은 다리
 const mirror=rows=>rows.map(r=>[...r].reverse().join(''));
-SP.capybara.ext=(()=>{const H=[".......G........", "......oYYo......", "...o..oYYo..o...", "...oaooooooao...", "...obbbbbbbbo...", "...oEbbbbbbEo...", "...obbbbbbbbo...", "...obbDDDDbbo..."], C={E:'#1A1210',D:'#6E5E52',Y:'#F89820',G:'#58A040'}, SHUT=['sleep','blink','onsen','happy','eat','cheer','snack','wag','swim'], mk=shut=>partsExt('capybara',[0,8,0,0],[{x:0,y:-8,m:C,r:shut?H.map(r=>r.replace('oEbbbbbbEo','oaabbbbaao')):H}]), op=mk(0), sh=mk(1); return (G,st,base,f)=>(st&&SHUT.indexOf(base)>=0?sh:op)(G,st)})(); // 카피바라: 틀 위로 솟은 머리(귀·눈·이마). 잘 때·웃을 때는 눈을 감아요
+SP.capybara.ext=(()=>{const H=[".......G........", "......oYYo......", "...o..oYYo..o...", "...oaooooooao...", "...obbbbbbbbo...", "...oEbbbbbbEo...", "...obbbbbbbbo...", "...obbDDDDbbo..."], C={E:'#1A1210',D:'#6E5E52',Y:'#F89820',G:'#58A040'}, SHUT=['sleep','blink','onsen','happy','eat','cheer','snack','wag','swim'], HN=H.map((r,j)=>j<2?'................':j===2?'...o........o...':r), mk=(shut,h)=>partsExt('capybara',[0,8,0,0],[{x:0,y:-8,m:C,r:shut?h.map(r=>r.replace('oEbbbbbbEo','oaabbbbaao')):h}]), V=[[mk(0,H),mk(1,H)],[mk(0,HN),mk(1,HN)]]; return (G,st,base,f)=>V[CURWEAR&&CURWEAR.head?1:0][st&&SHUT.indexOf(base)>=0?1:0](G,st)})(); // 모자를 쓰면 머리 위 유자는 내려놔요 // 카피바라: 틀 위로 솟은 머리(귀·눈·이마). 잘 때·웃을 때는 눈을 감아요
 Object.assign(SP,{ // 🎄 크리스마스 한정 친구: 이벤트 기간에 집중한 시간으로 열려요 (데려오는 건 무료)
   snowman:{n:TR('눈사람'),acts:['wag','sleep','snack','wag'],food:'carrot',pal:['#5A6A88','#FFFFFF','#E8F0F8','#C8D8E8','#F8B8C8'],lines:'SNOWMAN',traits:[TR('크리스마스에 열심히 집중한 사람에게만 찾아와요'),TR('당근 코가 자랑이에요. 먹으라고 주면 고민해요'),TR('안아 주면 조금 녹아요')]},
   rudolph:{n:TR('루돌프'),acts:['wag','snack','sleep','wag'],food:'leaf',pal:['#3A2418','#A8683A','#E8C898','#8A5A30','#F0A0A0'],lines:'RUDOLPH',traits:[TR('산타 썰매를 맨 앞에서 끄는 순록이에요'),TR('빨간 코가 반짝반짝 빛나서 안개 낀 밤에도 길을 찾아요'),TR('크리스마스에 25시간 넘게 집중하면 찾아와요')]}});
@@ -4341,22 +4341,22 @@ Object.assign(WEAR,{
   antlers:{c:{a:'#A87040',A:'#7A4A20',k:'#E83838'},r:['a.a......a.a','.aa......aa.','..A......A..','..A......A..','.okkkkkkkko.']}}); // 루돌프 뿔 머리띠;
 const WEARC={G:'#384068',S:'#202028',W:'#F8F8F8',R:'#E83838',D:'#901818',Y:'#F8D030'};
 function wearG(G,st,wear){
-  const A=tplA(st), t=A.top, P=[];
-  const put=(rows,cols,x0,y0)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.') {gset(G,x0+i,y0+j,ch==='o'?'o':cols[ch]||'#000') }}));
+  const SPW=SP[CURSP]||{}, A=Object.assign({},tplA(st),SPW.wearAt||{}), t=A.top, P=[], HX=(SPW.wearAt&&SPW.wearAt.cx||8)-8, EX=A.eyeX||SPW.eyeX||[5,10]; // 머리가 틀 밖이거나 옆을 보는 친구는 wearAt으로 옷 자리를 따로 정해요
+  const put=(rows,cols,x0,y0)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.') {gset(G,HX+x0+i,y0+j,ch==='o'?'o':cols[ch]||'#000') }}));
   const w=wear||{};
   if(w.head&&WEAR[w.head]){const d=WEAR[w.head], H=d.r.length, Wd=Math.max(...d.r.map(r=>r.length));
     if(d.side){const x0=d.side<0?(A.small?4:3):(A.small?9:10), y0=t-1; put(d.r,d.c,x0,y0)}
     else{const x0=Math.round(8-Wd/2), y0=t+1-H+1; put(d.r,d.c,x0,y0)}
     P.push(d.c)}
   const ey=A.ey;
-  if(w.face==='glasses'){[5,10].forEach(x=>{[[x,ey-1],[x-1,ey],[x+1,ey],[x-1,ey+1],[x+1,ey+1]].concat(A.small?[]:[[x,ey+2]]).forEach(([a,b])=>gset(G,a,b,WEARC.G))}); for(let x=7;x<=8;x++) gset(G,x,ey,WEARC.G)}
-  if(w.face==='shades'){for(let x=3;x<=12;x++){gset(G,x,ey,WEARC.S); gset(G,x,ey+1,(x>=4&&x<=6)||(x>=9&&x<=11)?WEARC.S:gget(G,x,ey+1))} gset(G,4,ey,WEARC.W); gset(G,9,ey,WEARC.W); P.push({S:'#202028',W:'#A8D8F8'})}
-  if(w.head==='headphones'){const d='#383848', r='#E84848'; for(let x=4;x<=11;x++) gset(G,x,t-1,d); for(let y=t;y<ey-1;y++){gset(G,3,y,d); gset(G,12,y,d)} for(let y=ey-1;y<=ey+1;y++){gset(G,2,y,r); gset(G,3,y,r); gset(G,12,y,r); gset(G,13,y,r)} gset(G,1,ey,d); gset(G,14,ey,d)}
-  if(w.head==='earmuffs'){const d='#C83858', f='#FFFFFF', q='#F8B8C8'; for(let x=4;x<=11;x++) gset(G,x,t-1,d); for(let y=t;y<ey-1;y++){gset(G,3,y,d); gset(G,12,y,d)} for(let y=ey-2;y<=ey+1;y++) for(const x of [1,2,3,12,13,14]) gset(G,x,y,(x===2||x===13)&&y>ey-2&&y<ey+1?q:f); gset(G,1,ey-2,'.'); gset(G,14,ey-2,'.'); gset(G,1,ey+1,'.'); gset(G,14,ey+1,'.')} // 하얀 털 귀마개
-  if(w.face==='heartglass'){[5,10].forEach(x=>{[[x-1,ey-1],[x+1,ey-1],[x-1,ey],[x,ey],[x+1,ey],[x,ey+1]].forEach(([a,b])=>gset(G,a,b,'#F04870'))}); for(let x=7;x<=8;x++) gset(G,x,ey,'#F04870'); gset(G,4,ey-1,'#FFB0C8')}
-  if(w.face==='monocle'){[[10,ey-1],[9,ey],[11,ey],[9,ey+1],[11,ey+1],[10,ey+2]].forEach(([a,b])=>gset(G,a,b,'#B07810')); gset(G,10,ey+1,'#C8E8F8'); gset(G,12,ey+2,'#B07810'); gset(G,12,ey+3,'#B07810')}
+  if(w.face==='glasses'){EX.forEach(x=>{[[x,ey-1],[x-1,ey],[x+1,ey],[x-1,ey+1],[x+1,ey+1]].concat(A.small?[]:[[x,ey+2]]).forEach(([a,b])=>gset(G,a,b,WEARC.G))}); if(EX.length>1) for(let x=EX[0]+2;x<=EX[1]-2;x++) gset(G,x,ey,WEARC.G)}
+  if(w.face==='shades'){const x0=EX[0]-2, x1=EX[EX.length-1]+2, lens=x=>EX.some(e=>Math.abs(x-e)<=1); for(let x=x0;x<=x1;x++){gset(G,x,ey,WEARC.S); gset(G,x,ey+1,lens(x)?WEARC.S:gget(G,x,ey+1))} EX.forEach(e=>gset(G,e-1,ey,WEARC.W)); P.push({S:'#202028',W:'#A8D8F8'})}
+  if(w.head==='headphones'){const d='#383848', r='#E84848'; for(let x=4;x<=11;x++) gset(G,HX+x,t-1,d); for(let y=t;y<ey-1;y++){gset(G,HX+3,y,d); gset(G,HX+12,y,d)} for(let y=ey-1;y<=ey+1;y++){gset(G,HX+2,y,r); gset(G,HX+3,y,r); gset(G,HX+12,y,r); gset(G,HX+13,y,r)} gset(G,HX+1,ey,d); gset(G,HX+14,ey,d)}
+  if(w.head==='earmuffs'){const d='#C83858', f='#FFFFFF', q='#F8B8C8'; for(let x=4;x<=11;x++) gset(G,HX+x,t-1,d); for(let y=t;y<ey-1;y++){gset(G,HX+3,y,d); gset(G,HX+12,y,d)} for(let y=ey-2;y<=ey+1;y++) for(const x of [1,2,3,12,13,14]) gset(G,HX+x,y,(x===2||x===13)&&y>ey-2&&y<ey+1?q:f); gset(G,HX+1,ey-2,'.'); gset(G,HX+14,ey-2,'.'); gset(G,HX+1,ey+1,'.'); gset(G,HX+14,ey+1,'.')} // 하얀 털 귀마개
+  if(w.face==='heartglass'){EX.forEach(x=>{[[x-1,ey-1],[x+1,ey-1],[x-1,ey],[x,ey],[x+1,ey],[x,ey+1]].forEach(([a,b])=>gset(G,a,b,'#F04870'))}); if(EX.length>1) for(let x=EX[0]+2;x<=EX[1]-2;x++) gset(G,x,ey,'#F04870'); gset(G,EX[0]-1,ey-1,'#FFB0C8')}
+  if(w.face==='monocle'){const mx=EX[EX.length-1]; [[mx,ey-1],[mx-1,ey],[mx+1,ey],[mx-1,ey+1],[mx+1,ey+1],[mx,ey+2]].forEach(([a,b])=>gset(G,a,b,'#B07810')); gset(G,mx,ey+1,'#C8E8F8'); gset(G,mx+2,ey+2,'#B07810'); gset(G,mx+2,ey+3,'#B07810')}
   if(w.face==='blush'){[[3,ey+2],[4,ey+2],[11,ey+2],[12,ey+2]].forEach(([a,b])=>gset(G,a,b,'#F87898')); gset(G,4,ey+1,'#FFC8D8')} // 볼 스티커
-  if(w.face==='eyepatch'){for(let x=3;x<=12;x++) if(gget(G,x,ey-1)!=='.') gset(G,x,ey-1,'#202028'); [[9,ey],[10,ey],[11,ey],[9,ey+1],[10,ey+1],[11,ey+1]].forEach(([a,b])=>gset(G,a,b,'#202028'))} // 해적 안대
+  if(w.face==='eyepatch'){for(let x=3;x<=12;x++) if(gget(G,x,ey-1)!=='.') gset(G,x,ey-1,'#202028'); {const px=EX[EX.length-1]; [[px-1,ey],[px,ey],[px+1,ey],[px-1,ey+1],[px,ey+1],[px+1,ey+1]].forEach(([a,b])=>gset(G,a,b,'#202028'))}} // 해적 안대
   if(w.face==='mustache'){const m=A.my; [[5,m],[6,m],[9,m],[10,m],[4,m-1],[11,m-1]].forEach(([a,b])=>gset(G,a,b,'#4A2C18'))}
   const ny=A.ny;
   if(w.neck==='tie'){gset(G,7,ny,'#203890'); gset(G,8,ny,'#203890'); for(let y=ny+1;y<=ny+3;y++){gset(G,7,y,'#3858C8'); gset(G,8,y,'#3858C8')} gset(G,7,ny+4,'#203890'); gset(G,8,ny+4,'#203890')}
@@ -4445,8 +4445,9 @@ function dollG(G,spk,st,mode){ // 미카엘이 좋아하는 회색 브라키오�
   cells.forEach(([x,y,c])=>put(x,y,C[c]));
   return N;
 }
+let CURWEAR=null; // 지금 그리는 친구가 입은 옷 (ext가 모자 밑 장식을 숨길 때 써요)
 function poseG(spk,st,wear,pose,xp){
-  CTPL=(SP[spk]||{}).tpl||null; CURSP=spk;
+  CTPL=(SP[spk]||{}).tpl||null; CURSP=spk; CURWEAR=st?wear||null:null;
   const sp=SP[spk]||SP.cat;
   if(st===0){let G=fromRows(EGG); if(xp>=20) [[6,9],[7,10],[8,9],[9,10]].forEach(([x,y])=>gset(G,x,y,'o')); if(pose==='egg1') G=shiftG(G,-1,0); if(pose==='egg2') G=shiftG(G,1,0); return {G,pal:sp.pal}}
   const f=/1$/.test(pose)?1:0, base=pose.replace(/[01]$/,'');
@@ -8436,7 +8437,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v261'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v262'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
