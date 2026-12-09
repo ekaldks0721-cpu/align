@@ -4371,7 +4371,8 @@ function wearG(G,st,wear){
   if(w.neck==='pearl'){for(let x=4;x<=11;x++) if(gget(G,x,ny)!=='.') gset(G,x,ny,x%2?'#F8F4EC':'#D8D0C8'); gset(G,7,ny+1,'#F8F4EC'); gset(G,8,ny+1,'#F8F4EC')} // 진주 목걸이
   if(w.neck==='lei'){const C=['#F05878','#F8D038','#F890C0','#58C8F8']; for(let x=3;x<=12;x++){if(gget(G,x,ny)!=='.') gset(G,x,ny,C[x%4])} [5,7,9].forEach((x,i)=>gset(G,x+1,ny+1,C[(i+1)%4]))} // 꽃목걸이
   if(w.neck==='bandana'){for(let x=3;x<=12;x++) if(gget(G,x,ny)!=='.') gset(G,x,ny,'#E84848'); for(let x=5;x<=10;x++) gset(G,x,ny+1,'#E84848'); for(let x=6;x<=9;x++) gset(G,x,ny+2,'#E84848'); gset(G,7,ny+3,'#E84848'); gset(G,8,ny+3,'#E84848'); gset(G,6,ny+1,'#FFFFFF'); gset(G,9,ny+1,'#FFFFFF'); gset(G,8,ny+2,'#FFFFFF')}
-  if(w.back){const em=(x,y,c)=>{if(gget(G,x,y)==='.') gset(G,x,y,c)};
+  const HUM=SPW.body&&!SPW.body.blob; // 사람 몸: 등에 메는 것은 몸을 그릴 때 따로 (humanG)
+  if(w.back&&!HUM){const em=(x,y,c)=>{if(gget(G,x,y)==='.') gset(G,x,y,c)};
     if(w.back==='wings'){const rows=['oo..','owwo','owww','owww','.oww'], cols={o:'#8890B8',w:'#FFFFFF'}; rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){const f=i<3?(x,y,c)=>gset(G,x,y,c):em; f(i,ny-4+j,cols[ch]); f(15-i,ny-4+j,cols[ch])}}))}
     if(w.back==='ghostcape') for(let y=ny-1;y<=15;y++){let l=-1,r=-1; for(let x=0;x<16;x++) if(G[y][x]!=='.'){if(l<0) l=x; r=x} if(l<0) continue; const c=y===15?'#9890B8':'#D8D4F0'; em(l-1,y,c); em(r+1,y,c); if(y>ny+1&&(y%2||y<15)){em(l-2,y,y===15?'#9890B8':'#C4BEE8'); em(r+2,y,y===15?'#9890B8':'#C4BEE8')}} // 하얀 천 유령 망토 (아래가 물결)
     if(w.back==='batwings'){const rows=['o...','oo..','oko.','okko','okkk','o.ok'], cols={o:'#2A1E38',k:'#5A3E78'}; rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){const f=i<3?(x,y,c)=>gset(G,x,y,c):em; f(i,ny-5+j,cols[ch]); f(15-i,ny-5+j,cols[ch])}}))} // 뾰족한 박쥐 날개
@@ -4628,12 +4629,21 @@ function humanG(spk,st,base,f,G0){
     if(f){set(gx+6,gt+1,dc); for(let y=gt+1;y<=gb;y++){set(gx+6,y,dc); set(gx+7,y,y<gb?dk:dc)} set(gx+2,gt+4,'#FFFFFF'); set(gx+3,gt+4,'#FFFFFF'); set(gx+3,gt+3,'#FFFFFF')} // 열리면 저편의 하늘과 들판
     else set(gx+1,gt+7,'#F8C830')} // 어디로든 문 (열리면 저편이 환해요)
   if(B.cape){const fl=f&&['float','hammer','portal'].indexOf(base)>=0?1:0; for(let y=t0+1;y<=t1+P.lh;y++) for(let x=x0-2-fl;x<=x1+2+fl;x++) set(x,y,B.cape)} // 망토 (몸 뒤)
+  {const bk=CURWEAR&&CURWEAR.back; if(!B.cape&&(bk==='xcape'||bk==='cape'||bk==='ghostcape')){const fl=f&&['float','hammer','portal'].indexOf(base)>=0?1:0, yb=t1+P.lh; // 옷장 망토: 어깨에서 발목까지 등 뒤로
+    for(let y=t0;y<=yb;y++){const hw=fl+(y===t0?2:Math.min(4,3+Math.floor((y-t0-1)/3))); for(let x=x0-hw;x<=x1+hw;x++){const edge=x===x0-hw||x===x1+hw, bot=y===yb;
+      set(x,y,bk==='ghostcape'?(bot&&x%2?'.':bot||edge?'#C4BEE8':'#D8D4F0'):bk==='xcape'?(bot||edge?'#FFFFFF':'#D83838'):(bot?'#901828':'#D83040'))}}}
+    const pat=(rs,cols,xL,y0)=>rs.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.'){set(xL+i,y0+j,cols[ch]); set(x0+x1-(xL+i),y0+j,cols[ch])}})); // 왼쪽에 그리고 좌우로 뒤집어 오른쪽에도
+    if(bk==='wings') pat(['oo..','owwo','owww','owww','.oww'],{o:'#8890B8',w:'#FFFFFF'},x0-5,t0-2);
+    if(bk==='batwings') pat(['o...','oo..','oko.','okko','okkk','o.ok'],{o:'#2A1E38',k:'#5A3E78'},x0-5,t0-3);
+    if(bk==='giftsack') ['..rr..','.rRRr.','..SS..','.SSSS.','SSSSSD','SSSSDD','SSSSDD','.SSDD.'].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.') set(x1+i,t0-4+j,{r:'#E83838',R:'#A01818',S:'#D8A868',D:'#A87838'}[ch])})); // 어깨 너머 선물 자루
+    if(bk==='backpack') for(let y=t0;y<=t0+3;y++){set(x0-3,y,'#E8A040'); set(x1+3,y,'#E8A040')}}
   // 몸통
   for(let y=t0;y<=t1;y++){const w=y===t0?0:1; for(let x=x0-w;x<=x1+w;x++) set(x,y,y>t1-(st===1?1:2)?B.pants:B.shirt)}
   for(let x=x0;x<=x1;x++) set(x,t0,B.shirt);
   if(B.belly) for(let y=t0+2;y<=t1-1;y++){set(x0-2,y,y>t1-2?B.pants:B.shirt); set(x1+2,y,y>t1-2?B.pants:B.shirt)} // 호머의 배
   if(B.hair) for(let y=t0;y<=t0+(B.hair>1?P.th+1:1);y++){set(x0-1,y,'a'); set(x0,y,'a'); set(x1,y,'a'); set(x1+1,y,'a')}
   (B.deco||[]).forEach(([x,dy,c])=>{if(st>1&&x>=x0&&x<=x1) set(x,t0+dy,c)});
+  if(CURWEAR&&CURWEAR.back==='backpack') for(let y=t0;y<=t0+3;y++){set(x0+1,y,'#A06030'); set(x1-1,y,'#A06030')} // 가방 멜빵
   // 다리
   if(B.tail){const c='#B07848', d='#8A5A30'; [[x1+3,t0],[x1+4,t0-1],[x1+4,t0],[x1+3,t0+1],[x1+4,t0+1],[x1+3,t0+2],[x1+2,t0+3]].forEach(([x,y],i)=>set(x,y,i%3?c:d))} // 다람이 꼬리
   const lx=B.slim?[x0,x0]:[x0,x0+1], rx=B.slim?[x1,x1]:[x1-1,x1], ground=t1+P.lh+1;
@@ -8450,7 +8460,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v266'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v267'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
