@@ -3784,7 +3784,10 @@ const fullFig=F=>(base,f,wear)=>{const w=wear||{}, T=6, W=F.rows[0].length+2, G=
     if(bk==='cape'||bk==='xcape'||bk==='ghostcape'){const [cx,y0,y1,hw0,hwM]=A.cape; for(let y=y0;y<=y1;y++){const hw=Math.min(hwM,hw0+Math.floor((y-y0)/2)); for(let x=cx-hw;x<=cx+hw;x++) if(g(x,y)==='.') P(x,y,bk==='ghostcape'?'#D8D4F0':(y>=y1-1||(bk==='xcape'&&(x===cx-hw||x===cx+hw)))?(bk==='xcape'?'#FFFFFF':'#901828'):'#D83040')}}
     else{const o=wearG({back:bk},'back'); if(o){const L={...o,x1:Math.min(o.x1,11)}, Rt={...o,x0:Math.max(o.x0,12)};
       if(bk==='giftsack') put(o,A.sack[0]+1-o.x1,T+A.sack[1]-o.y1,1); else{put(L,A.sides[0]+1-L.x0,T+A.sides[2]-o.y0,1); put(Rt,A.sides[1]+1-Rt.x1,T+A.sides[2]-o.y0,1)}}}}
-  if(w.neck){const o=wearG({neck:w.neck},'head'); if(o) put(o,A.neck[0]+1-mid(o),T+A.neck[1]-o.y0)} // 목에 거는 것 (나비넥타이·목도리·방울 …)
+  if(w.neck==='scarf'&&F.wrapScarf){const y=A.neck[1], ins=(x,yy)=>{const c=g(x,yy); return c!=='.'&&c!==F.ol&&g(x-1,yy)!=='.'&&g(x+1,yy)!=='.'}; // 목이 없는 통통한 몸은 목도리를 몸통 폭 그대로 둘러요
+    [0,1].forEach(dy=>{for(let x=0;x<W;x++) if(ins(x,y+dy)) P(x,y+dy,dy?(x%3?'#C82828':'#F0F0F0'):(x%3?'#E83838':'#FFFFFF'))});
+    const tx=A.neck[0]+5; for(let yy=y+2;yy<=y+5;yy++){P(tx,yy,yy%2?'#E83838':'#FFFFFF'); P(tx+1,yy,'#E83838')} P(tx,y+6,'#C82828'); P(tx+1,y+6,'#C82828')}
+  else if(w.neck){const o=wearG({neck:w.neck},'head'); if(o) put(o,A.neck[0]+1-mid(o),T+A.neck[1]-o.y0)} // 목에 거는 것 (나비넥타이·목도리·방울 …)
   if(w.head){const o=wearG({head:w.head},'head'); if(o){const d=WEAR[w.head];
     if(d&&d.side) put(o,A.side[1]==='L'?A.side[0]+1-o.x0:A.side[0]+1-o.x1,T+A.side[2]-o.y1); // 리본·꽃 같은 옆 장식은 뒤통수 위에
     else if(w.head==='headphones'||w.head==='earmuffs') F.ear(D,w.head==='headphones'); // 옆모습: 띠와 귀 하나만 (반대쪽은 머리에 가려요)
@@ -4051,11 +4054,11 @@ const CHII_PAL={o:'#4A302A',W:'#FFFFFF',Y:'#FFF0C4',B:'#7EAED4',P:'#F6AAB8',p:'#
 // 그림마다 잰 자리: 눈 칸([x0,x1,y0,y1] 둘), 감은 눈 선, 입 가운데, 배, 오른쪽 끝, 머리 꼭대기, 목, 다리
 const CHII_AT={chiikawa:{F:'W',eyes:[[9,12,10,13],[18,21,10,13]],shut:[[9,11],[10,12],[11,12],[12,11],[18,11],[19,12],[20,12],[21,11]],mx:14,my:14,belly:22,side:27,top:2,neck:19,legs:[[5,12],[18,25]],legY:[29,31],px:7},
   hachiware:{F:'W',eyes:[[9,12,12,15],[17,20,13,16]],shut:[[9,13],[10,14],[11,14],[12,13],[17,14],[18,15],[19,15],[20,14]],mx:14,my:17,belly:25,side:27,top:4,neck:21,legs:[[6,12],[15,23]],legY:[30,33],px:7},
-  kuchipatchi:{F:'G',pal:{o:'#0A4A80',G:'#A8CC00',Y:'#D8DC00',E:'#FFFFFF'},ol:'#0A4A80',eyes:[[7,10,5,8],[23,26,5,8]],shut:[[7,7],[8,8],[9,8],[10,7],[23,7],[24,8],[25,8],[26,7]],mx:16,my:13,belly:22,side:30,top:1,neck:17,legs:[[6,15],[19,28]],legY:[33,36],px:9},
+  kuchipatchi:{F:'G',wrapScarf:1,pal:{o:'#0A4A80',G:'#A8CC00',Y:'#D8DC00',E:'#FFFFFF'},ol:'#0A4A80',eyes:[[7,10,5,8],[23,26,5,8]],shut:[[7,7],[8,8],[9,8],[10,7],[23,7],[24,8],[25,8],[26,7]],mx:16,my:13,belly:22,side:30,top:1,neck:17,legs:[[6,15],[19,28]],legY:[33,36],px:9},
   usagi:{F:'Y',eyes:[[7,10,16,19],[14,17,16,19]],shut:[[7,17],[8,18],[9,18],[10,17],[14,17],[15,18],[16,18],[17,17]],mx:12,my:20,belly:26,side:23,top:9,neck:24,legs:[[8,12],[13,18]],legY:[32,34],px:5}};
 ['chiikawa','hachiware','usagi','kuchipatchi'].forEach(key=>{const rows=CHII_ROWS[key], A=CHII_AT[key], PAL=A.pal||CHII_PAL, OL=A.ol||'#4A302A', py=6+rows.length-16, sk=PAL[A.F], [L,Rt]=A.eyes, W=rows[0].length;
   SP[key].vb=(-A.px)+' '+(6-py)+' '+(W+2)+' '+(rows.length+1); SP[key].acDraw=1; // 목록의 작은 그림에서는 몸 전체가 틀 안에 들어오게
-  ACD.ACC[key]={ol:OL,lid:sk,eye:[L[0],L[2],4,3],mouth:null,full:fullFig({key,rows,pal:PAL,ol:OL,px:A.px,ground:16,legs:A.legs,legY:A.legY,
+  ACD.ACC[key]={ol:OL,lid:sk,eye:[L[0],L[2],4,3],mouth:null,full:fullFig({key,rows,pal:PAL,ol:OL,px:A.px,ground:16,wrapScarf:A.wrapScarf,legs:A.legs,legY:A.legY,
     at:{cape:[A.mx,A.neck,A.legY[1]-1,6,12],sides:[0,W-1,A.neck],sack:[3,A.belly+3],neck:[A.mx,A.neck],side:[L[0]-1,'R',A.top+1],hat:[A.mx,A.top+1],note:[A.side-1,A.top],grump:[A.side-1,A.top-2],snack:[A.mx-2,A.my+2],zzz:[A.side-2,A.top-5]},
     close:({P,g})=>{const ln=PAL.o; for(const [x0,x1,y0,y1] of A.eyes) for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(g(x,y)===ln||g(x,y)===CHII_PAL.E) P(x,y,sk); for(const [x,y] of A.shut) P(x,y,ln)}, // 감은 눈은 아래로 둥근 선 (반짝임도 지워요)
     ear:tanukiEar(0,L[2]+1,0,W-1,A.top+1),face:tanukiFace([L[0]-1,L[1]+1,L[2]-1,L[3]+1],[Rt[0]-1,Rt[1]+1,Rt[2]-1,Rt[3]+1],L[2]+1),
@@ -8447,7 +8450,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v265'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v266'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
