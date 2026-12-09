@@ -3487,7 +3487,7 @@ SP.nanami.tpl=mtpl([".....oooooo.....", "....oaaaaaao....", "...oaaaaaaaao...", 
 const padG=(G,l,t,r,b=0)=>{const N=Array.from({length:G.length+t+b},()=>Array(G[0].length+l+r).fill('.')); G.forEach((row,y)=>row.forEach((c,x)=>{N[y+t][x+l]=c})); N.px=l; N.py=t; return N};
 const topRow=G=>G.findIndex(r=>r.some(c=>c!=='.'));
 const partsExt=(spk,pad,parts)=>(G,st)=>{if(!st) return G; // 틀 밖 장식(귀·수염·모자)을 몸이 움직인 만큼 따라 붙여요
-  const box=g=>{let t=99,l=99; g.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.'){if(y<t&&x>=6&&x<=9) t=y; if(x<l) l=x}})); return [t,l]}, [t0,l0]=box(bodyG(spk,st,0)), [t1,l1]=box(G), dx=l1-l0, dy=t1-t0;
+  const box=g=>{let t=99,l=99; g.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.'){if(y<t&&x>=6&&x<=9) t=y; if(x<l&&c==='o') l=x}})); return [t,l]}, [t0,l0]=box(bodyG(spk,st,0)), [t1,l1]=box(G), dx=l1-l0, dy=t1-t0;
   const [L,Tp,R,B]=pad, N=padG(G,L,Tp,R,B); N.px=(G.px||0)+L; N.py=(G.py||0)+Tp;
   parts.forEach(p=>p.r.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='.') return; const x=L+p.x+i+dx, y=Tp+p.y+j+dy; if(!N[y]||x<0||x>=N[y].length) return; if(p.soft&&N[y][x]!=='.') return; N[y][x]=(p.m&&p.m[c])||c})));
   return N};
@@ -4437,7 +4437,7 @@ function propG(G,st,kind,f){
 function dollG(G,spk,st,mode){ // 미카엘이 좋아하는 회색 브라키오사우루스 인형 (길쭉하고 머리가 작아서 미카엘을 닮았대요). 잘 때는 베개로 베고, 껴안을 때는 품에 (몸이 움직인 뒤에 그려서 잘리지 않아요)
   const A=tplA(st), C={K:'#4A5262',D:'#B4BCC8',L:'#D4DAE2',E:'#2A3040'}, pillow=mode==='pillow';
   const R=pillow?['DD.....','DE.....','.D.....','.DDDDD.','DLLLLDD','.D..D..']:['DD..','ED..','.D..','.D..','.DD.','DDDD','DLLD','D..D']; // 껴안을 땐 목을 쭉 세운 모습, 베개일 땐 옆으로 누운 모습
-  const box=g=>{let t=99,l=99; g.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.'){if(y<t&&x>=6&&x<=9) t=y; if(x<l) l=x}})); return [t,l]}, [t0,l0]=box(bodyG(spk,st,0)), [t1,l1]=box(G);
+  const box=g=>{let t=99,l=99; g.forEach((r,y)=>r.forEach((c,x)=>{if(c!=='.'){if(y<t&&x>=6&&x<=9) t=y; if(x<l&&c==='o') l=x}})); return [t,l]}, [t0,l0]=box(bodyG(spk,st,0)), [t1,l1]=box(G);
   const N=padG(G,4,3,1,4), dx=l1-l0+4, dy=t1-t0+3, x0=(pillow?-3:-1)+dx, y0=(pillow?A.ny-3:A.my-2)+dy, W=N[0].length, cells=[];
   const at=(x,y)=>y>=0&&y<N.length&&x>=0&&x<W?N[y][x]:'.', put=(x,y,c)=>{if(y>=0&&y<N.length&&x>=0&&x<W) N[y][x]=c};
   R.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=='.') cells.push([x0+i,y0+j,c])}));
@@ -8438,7 +8438,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v263'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v264'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
