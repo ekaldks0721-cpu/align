@@ -8460,7 +8460,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v269'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v270'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
@@ -8604,26 +8604,26 @@ function sync(cal, items, tz) {
   }
   for (let i = 0; i < items.length; i++) {
     const it = items[i], cur = map[it.k];
-    if (cur && cur.h === it.h) continue;
+    if (cur && cur.h === it.h && cur.g) continue; // 일정 ID가 없으면(예전에 실패한 것) 다시 만들어요
     if (full()) break;
     try { map[it.k] = { g: upsert(cal, it, cur, tz), h: it.h, r: it.wd != null ? 1 : 0 }; }
-    catch (err) { errs++; err1 = err1 || String((err && err.message) || err); map[it.k] = { g: cur ? cur.g : '', h: it.h, r: cur ? cur.r : 0 }; }
+    catch (err) { errs++; err1 = err1 || String((err && err.message) || err); map[it.k] = { g: cur ? cur.g : '', h: '!' + it.h, r: cur ? cur.r : 0 }; }
     work++;
   }
   saveMap(map);
   let more = false;
   for (const k in map) if (!want[k]) { more = true; break; }
-  if (!more) more = items.some(function (it) { return !map[it.k] || map[it.k].h !== it.h; });
+  if (!more) more = items.some(function (it) { const m = map[it.k]; return !m || !((m.h === it.h && m.g) || m.h === '!' + it.h); });
   return { ok: true, more: more, cal: cal.getName(), done: work, errs: errs, err: err1 };
 }
 
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function dt(d, min, tz) { // 'yyyy-MM-dd' + 분 → Date. 24시간이 넘으면 다음 날로
   const extra = Math.floor(min / 1440), m = ((min % 1440) + 1440) % 1440;
-  const base = Utilities.parseDate(d + ' ' + pad(Math.floor(m / 60)) + ':' + pad(m % 60), 'yyyy-MM-dd HH:mm', tz);
+  const base = Utilities.parseDate(d + ' ' + pad(Math.floor(m / 60)) + ':' + pad(m % 60), tz, 'yyyy-MM-dd HH:mm');
   return new Date(base.getTime() + extra * 86400000);
 }
-function day(d) { return Utilities.parseDate(d, 'yyyy-MM-dd', Session.getScriptTimeZone()); }
+function day(d) { return Utilities.parseDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
 function nextDay(d) { return Utilities.formatDate(new Date(day(d).getTime() + 30 * 3600000), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
 
 function removeEv(cal, m) {
@@ -8715,7 +8715,7 @@ async function gcRun(force){
   const sig=gcHash(c.url+'|'+list.map(i=>i.k+':'+i.h).join(',')); if(!force&&sig===gcState().sig) return;
   gcBusy=true; gcPaint();
   try{let r, n=0; do{r=await gcPostTo(c.url,c.secret,{items:list}); n++} while(r.more&&n<30);
-    gcSave({sig:r.more?'':sig,at:Date.now(),n:list.length,cal:r.cal||'',err:r.more?TR('항목이 많아 다 보내지 못했어요. 잠시 뒤에 이어서 보내요.'):r.errs?TR('{n}개를 옮기지 못했어요: ').replace('{n}',r.errs)+r.err:''});
+    gcSave({sig:r.more||r.errs?'':sig,at:Date.now(),n:list.length,cal:r.cal||'',err:r.more?TR('항목이 많아 다 보내지 못했어요. 잠시 뒤에 이어서 보내요.'):r.errs?TR('{n}개를 옮기지 못했어요: ').replace('{n}',r.errs)+r.err:''});
     if(r.more) gcKick(60000)}
   catch(e){gcSave({err:gcErrMsg(e)}); if(String(e&&e.message)==='busy') gcKick(20000)}
   finally{gcBusy=false; gcPaint(); if(gcAgain){gcAgain=false; gcKick(500)}}
@@ -8732,7 +8732,8 @@ function gcCard(){
     h('p',{class:'small',style:'margin:0',id:'gc-st'},gcStatus()),
     h('div',{class:'row wrap'},h('button',{class:'primary',onclick:()=>{gcSave({sig:''}); gcRun(true)}},TR('지금 보내기')),h('button',{onclick:copy},TR('스크립트 코드 다시 복사')),
       h('button',{class:'quiet',onclick:async()=>{if(await ask(TR('구글 캘린더 연동을 끊을까요?'),TR('이제부터 Align에서 바꾼 내용이 구글 캘린더로 가지 않아요. 이미 복사된 일정은 구글 캘린더 "Align"에 남아 있어요. 필요 없으면 구글 캘린더에서 그 캘린더를 지우면 돼요.'),TR('연결 끊기'))){gcSetS('gcal',null); gcSave({sig:'',err:'',at:0}); render()}}},TR('연결 끊기'))),
-    h('p',{class:'small muted',style:'margin:0'},TR('연결은 모든 기기에 함께 적용돼요. Align이 열려 있을 때 바뀐 내용을 몇 초 뒤에 보내요.'))));
+    h('p',{class:'small muted',style:'margin:0'},TR('연결은 모든 기기에 함께 적용돼요. Align이 열려 있을 때 바뀐 내용을 몇 초 뒤에 보내요.')),
+    h('p',{class:'small muted',style:'margin:0'},TR('스크립트를 새로 붙여 넣었다면: 저장한 뒤 "배포 → 배포 관리"에서 연필(수정)을 누르고 버전을 "새 버전"으로 골라 배포해요. 그러면 웹 앱 주소가 그대로라 Align에서 다시 연결할 필요가 없어요. 그다음 "지금 보내기"를 눌러요.'))));
   const fU=h('input',{type:'url',placeholder:'https://script.google.com/macros/s/…/exec','aria-label':TR('웹 앱 주소'),style:'flex:1;min-width:0'}), btn=h('button',{class:'primary'},TR('연결'));
   btn.onclick=async()=>{const url=fU.value.trim(); if(!/^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(url)){toast(TR('배포하고 나온 웹 앱 주소(…/exec)를 붙여 넣어 주세요')); fU.focus(); return}
     const key=gcKey(); btn.disabled=true; btn.textContent=TR('확인하는 중…');
