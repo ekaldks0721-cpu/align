@@ -1099,7 +1099,7 @@ function setCfg(k,v){S.settings.v[k]=v; S.settings.m=Date.now(); S.dirty.setting
 const items=d=>Object.values(S.docs[d]||{}).filter(i=>!i.x);
 function put(d,it){it.m=Date.now(); (S.docs[d]||(S.docs[d]={}))[it.id]=it; touch(d)}
 function del(d,id){if(!S.docs[d]) return; S.docs[d][id]={id,m:Date.now(),x:1}; touch(d)}
-function touch(d){S.dirty[d]=1; agg=null; spanC=null; saveLocal(); schedulePush(); if(/^(cal-|tasks-|sched)/.test(d)) gcKick()}
+function touch(d){S.dirty[d]=1; agg=null; spanC=null; saveLocal(); schedulePush(); if(/^(cal-|tasks-|sched|diary-)/.test(d)) gcKick()}
 const subs=()=>items('subjects').sort((a,b)=>(a.o||0)-(b.o||0));
 const sub=id=>(S.docs.subjects||{})[id]&&!S.docs.subjects[id].x?S.docs.subjects[id]:{id:'',name:TR('미분류'),color:PALETTE[7]};
 const cats=()=>items('cats').sort((a,b)=>(a.o||0)-(b.o||0));
@@ -8460,7 +8460,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v270'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v271'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
@@ -8693,6 +8693,8 @@ function gcSnap(){ // 연결하기 30일 전부터 1년 뒤까지
     add({k:'c'+e.id,t:e.title||'',d:e.date,d2:end,s:timed?e.s:null,e:timed&&e.e!=null?e.e:null,loc:e.place||'',ds:''})});
   allOf('tasks-').forEach(t=>{if(!t.date||t.date<from||t.date>to) return;
     add({k:'t'+t.id,t:(t.done?'✅ ':'☐ ')+(t.title||''),d:t.date,d2:t.date,s:null,e:null,loc:'',ds:TR('할 일')+(t.due&&t.due!==t.date?' · '+TR('마감')+' '+t.due+(t.dueT!=null?' '+hm(t.dueT):''):'')})});
+  for(const dn in S.docs) if(dn.indexOf('diary-')===0){const k=dn.slice(6), it=jEntry(k), tx=it?String(it.text||'').trim():''; /* 일기: 날마다 하루 종일 일정 하나 */
+    if(tx&&k>=from&&k<=to) add({k:'j'+k,t:'📔 '+TR('일기'),d:k,d2:k,s:null,e:null,loc:'',ds:TR('일기')+'\n'+tx})}
   const ex={}, chg=[]; // 시간표에서 쉬는 날과 시간을 바꾼 날
   for(let k=from;k<=to;k=addDays(k,1)) schedDay(k,true).forEach(o=>{if(o.skipped||o.changed) (ex[o.id]||(ex[o.id]=[])).push(k); if(o.changed) chg.push([o,k])});
   items('schedule').forEach(e=>{if(e.day==null||e.s==null||e.e==null) return; let d0=e.from&&e.from>from?e.from:from; if(e.to&&e.to<d0) return; while(wdOf(d0)!==e.day) d0=addDays(d0,1); if(e.to&&d0>e.to) return;
