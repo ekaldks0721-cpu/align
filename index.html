@@ -6158,9 +6158,49 @@ const doneOn=k=>allOf('tasks-').filter(t=>t.done&&t.doneAt&&dayKey(t.doneAt)===k
 const careOn=k=>allOf('coins-').filter(c=>c.kind==='care'&&dayKey(c.ts)===k).length;
 const diaryOn=k=>{const it=jEntry(k); return it&&(String(it.text||'').trim()||(it.photos||[]).length)?1:0};
 const Q_ALL_DAY=50, Q_ALL_WEEK=150;
-function questsDay(k){const m=Math.floor(rewardDay(k)/60); return [ // id, 할 일, 지금, 목표, 코인, 분 단위인지
-  ['f30',TR('30분 집중하기'),m,30,15,1],['f2h',TR('2시간 집중하기'),m,120,30,1],['t3',TR('할 일 3개 끝내기'),doneOn(k),3,20],
-  ['dia',TR('일기 쓰기'),diaryOn(k),1,15],['care',TR('동물에게 밥이나 물 주기'),careOn(k),1,10]]}
+/* 오늘의 미션: '30분 집중'은 늘 있고, 집중 2개 + 할 일 1개를 날마다 뽑아요 (쉬움·보통·어려움 하나씩).
+   처음 본 순간 뽑은 것을 qpick-에 저장해서, 그날 안에는 바뀌지 않고 기기끼리도 같아요. */
+const qRng=str=>{let x=2166136261; for(const c of str) x=Math.imul(x^c.charCodeAt(0),16777619); return ()=>{x=Math.imul(x^(x>>>15),2246822507); x=Math.imul(x^(x>>>13),3266489909); x^=x>>>16; return (x>>>0)/4294967296}};
+function qFocus(k){ // 그날 보상 과목의 집중 기록을 미션용으로 정리
+  const rc=rewardCats(), D=getAgg()[k], st=dayStartTs(k), out={m:Math.floor(rewardDay(k)/60),long:0,first:null,am:0,pm:0,subs:{},ses:new Set(),task:0};
+  ((D&&D.segs)||[]).forEach(g=>{if(rc&&rc.indexOf(catOf(g.s.sub))<0) return; const len=g.b-g.a, at=new Date(st+g.a*6e4);
+    out.long=Math.max(out.long,len); if(out.first==null||at<out.first) out.first=at; if(at.getHours()<12) out.am+=len; else out.pm+=len;
+    out.subs[g.s.sub||'']=(out.subs[g.s.sub||'']||0)+len; out.ses.add(g.s); if(g.s.task) out.task=1});
+  out.n=out.ses.size; out.nsub=Object.values(out.subs).filter(v=>v>=10).length; return out}
+const qMin=k=>Math.floor(rewardDay(k)/60);
+const Q_POOL=[ // id, 종류(f 집중·t 할 일), 난이도(0 쉬움·1 보통·2 어려움), 코인, (k,f,ts)=>[할 일, 지금, 목표, 분 단위인지], 나올 수 있는지
+  ['fses2','f',0,15,(k,f)=>[TR('집중 두 번 하기'),f.n,2]],
+  ['fam10','f',0,15,(k,f)=>[TR('오전 10시 전에 첫 집중 시작하기'),f.first&&f.first.getHours()<10?1:0,1]],
+  ['ftask','f',0,15,(k,f)=>[TR('할 일 하나를 골라서 집중하기'),f.task,1]],
+  ['flong25','f',1,20,(k,f)=>[TR('한 번에 25분 넘게 쉬지 않고 집중하기'),Math.floor(f.long),25,1]],
+  ['fsub2','f',1,20,(k,f)=>[TR('두 과목 이상 공부하기 (과목마다 10분 넘게)'),f.nsub,2]],
+  ['f1h','f',1,20,(k,f)=>[TR('오늘 1시간 집중하기'),f.m,60,1]],
+  ['fampm','f',1,20,(k,f)=>[TR('오전에 30분, 오후에 30분 집중하기'),(f.am>=30?1:0)+(f.pm>=30?1:0),2]],
+  ['fses3','f',1,20,(k,f)=>[TR('집중 세 번 하기'),f.n,3]],
+  ['flong50','f',2,35,(k,f)=>[TR('한 번에 50분 넘게 쉬지 않고 집중하기'),Math.floor(f.long),50,1]],
+  ['f3h','f',2,35,(k,f)=>[TR('오늘 3시간 집중하기'),f.m,180,1]],
+  ['fsub3','f',2,35,(k,f)=>[TR('세 과목 이상 공부하기 (과목마다 10분 넘게)'),f.nsub,3]],
+  ['fyest','f',2,35,(k,f)=>{const y=qMin(addDays(k,-1)); return [TR('어제보다 더 오래 집중하기 (적어도 1시간)'),f.m,Math.max(y+1,60),1]}],
+  ['favg7','f',2,35,(k,f)=>{let t=0; for(let i=1;i<=7;i++) t+=qMin(addDays(k,-i)); const a=Math.floor(t/7); return [TR('최근 7일 평균보다 더 오래 집중하기 (적어도 1시간)'),f.m,Math.max(a+1,60),1]}],
+  ['tdo1','t',0,15,(k,f,ts)=>[TR('할 일 1개 끝내기'),doneOn(k),1]],
+  ['tam1','t',0,15,(k,f,ts)=>[TR('오전에 할 일 1개 끝내기'),ts.all.filter(t=>t.done&&t.doneAt&&dayKey(t.doneAt)===k&&new Date(t.doneAt).getHours()<12).length?1:0,1]],
+  ['tdo3','t',1,20,(k,f,ts)=>[TR('할 일 3개 끝내기'),doneOn(k),3]],
+  ['thalf','t',1,20,(k,f,ts)=>[TR('오늘 날짜의 할 일을 절반 넘게 끝내기'),ts.today.filter(t=>t.done).length,Math.floor(ts.today.length/2)+1],(k,ts)=>ts.today.length>=2],
+  ['tafter','t',1,20,(k,f,ts)=>{const ids=new Set(); allOf('log-').forEach(s=>{if(s.task) ids.add(s.task)}); return [TR('집중한 뒤 그 할 일을 완료로 체크하기'),ts.all.some(t=>t.done&&t.doneAt&&dayKey(t.doneAt)===k&&ids.has(t.id))?1:0,1]}],
+  ['tdo5','t',2,35,(k,f,ts)=>[TR('할 일 5개 끝내기'),doneOn(k),5]],
+  ['tall','t',2,35,(k,f,ts)=>[TR('오늘 날짜의 할 일 모두 끝내기'),ts.today.filter(t=>t.done).length,Math.max(2,ts.today.length)],(k,ts)=>ts.today.length>=2],
+  ['tlate','t',2,35,(k,f,ts)=>[TR('미뤄 둔 할 일 끝내기 (어제나 그 전 날짜의 할 일)'),ts.all.some(t=>t.date<k&&t.done&&t.doneAt&&dayKey(t.doneAt)===k)?1:0,1],(k,ts)=>ts.all.some(t=>t.date<k&&(!t.done||t.doneAt&&dayKey(t.doneAt)===k))]];
+const qTasks=k=>{const all=allOf('tasks-').filter(t=>t.date&&!t.x); return {all,today:all.filter(t=>t.date===k)}};
+function qSpecial(k){const w=addDays(k,-wdOf(k)), r=qRng('sp'+w), n=r()<.5?1:2, ds=[]; while(ds.length<n){const d=Math.floor(r()*7); if(ds.indexOf(d)<0) ds.push(d)} return ds.indexOf(wdOf(k))>=0} // 일주일에 한두 번
+function qPick(k,ts){
+  const doc='qpick-'+k.slice(0,7), had=S.docs[doc]&&S.docs[doc][k]; if(had&&!had.x&&Array.isArray(had.ids)) return had;
+  const r=qRng('q'+k), lv=[0,1,2], ids=[], ok=q=>!q[5]||q[5](k,ts); for(let i=2;i>0;i--){const j=Math.floor(r()*(i+1)); [lv[i],lv[j]]=[lv[j],lv[i]]}
+  [['f',lv[0]],['f',lv[1]],['t',lv[2]]].forEach(([c,l])=>{let c1=Q_POOL.filter(q=>q[1]===c&&q[2]===l&&ok(q)&&ids.indexOf(q[0])<0);
+    if(!c1.length) c1=Q_POOL.filter(q=>q[1]===c&&q[2]<=l&&!q[5]&&ids.indexOf(q[0])<0); ids.push(c1[Math.floor(r()*c1.length)][0])});
+  const it={id:k,ids,sp:qSpecial(k)?ids[lv.indexOf(2)]:''}; if(k===today()) put(doc,it); return it}
+function questsDay(k){const f=qFocus(k), ts=qTasks(k), pk=qPick(k,ts); // id, 할 일, 지금, 목표, 코인, 분 단위인지
+  return [['f30',TR('30분 집중하기'),f.m,30,15,1]].concat(pk.ids.map(id=>{const q=Q_POOL.find(x=>x[0]===id); if(!q) return null; const v=q[4](k,f,ts), sp=pk.sp===id;
+    return [id,(sp?'⭐ '+TR('특별')+' · ':'')+v[0],v[1],v[2],sp?q[3]*2:q[3],v[3]?1:0]}).filter(Boolean))}
 function questsWeek(w){const ds=[0,1,2,3,4,5,6].map(i=>addDays(w,i)), m=Math.floor(ds.reduce((a,k)=>a+rewardDay(k),0)/60); return [
   ['w10h',TR('10시간 집중하기'),m,600,100,1],['w20h',TR('20시간 집중하기'),m,1200,200,1],['wt15',TR('할 일 15개 끝내기'),ds.reduce((a,k)=>a+doneOn(k),0),15,80],
   ['wd5',TR('5일 넘게 기록 이어 가기'),ds.filter(k=>k<=today()&&dayKept(k)).length,5,100],['wrv',TR('주간 회고 쓰기'),rvGet(w)?1:0,1,50]]}
@@ -8112,6 +8152,34 @@ function palSessionDone(it){ // 집중을 마칠 때: 좋아하는 것·싫어�
   else if(L.snack&&Math.random()<.4) say=TR('수고했어! {s} 먹으면서 쉬자').replace('{s}',L.snack);
   else if(L.dream&&Math.random()<.25) say=TR('{d}에 한 걸음 더 가까워졌어!').replace('{d}',L.dream);
   if(say){PAL.say=say; PAL.sayT=Date.now()+9000; setTimeout(()=>buddySay(say,5000),2600)}}
+/* 짝꿍 말 모음: 같은 말이 연달아 나오지 않게 최근 말은 피해서 골라요 */
+const PAL_TALK={
+  start:[TR('시작이 반이야!'),TR('좋아, 나도 책 폈어'),TR('오늘은 어디까지 해 볼까?'),TR('같이 하니까 든든하다'),TR('타이머 출발! 나도 따라갈게'),TR('연필 깎아 놨어. 시작하자!'),TR('준비 완료! 집중 모드 켤게')],
+  focus:[TR('나 지금 엄청 집중하는 중…'),TR('쉿, 우리 지금 공부 중'),TR('네 옆이라 집중이 잘 돼'),TR('한 줄 한 줄 차근차근'),TR('이거 어렵다… 너는 어때?'),TR('(사각사각)'),TR('방금 거 이해했어!'),TR('나도 중요한 거 표시했어'),TR('조금만 더 하면 쉬는 시간이야'),TR('물 한 모금 마시고 계속!'),TR('{s} 하는구나, 나도 같이!'),TR('지금 이 시간이 쌓이는 거야'),TR('잘하고 있어, 진짜로')],
+  f25:[TR('벌써 25분 지났어! 대단해'),TR('25분 집중 성공! 계속 가 보자'),TR('25분째야. 우리 꽤 잘하는데?')],
+  f50:[TR('50분째야… 우리 진짜 끈기 있다'),TR('어깨 한 번 돌려 줘, 나도 돌릴게'),TR('50분이나 했어! 끝나면 꼭 쉬자')],
+  half:[TR('목표 병이 반이나 찼어!'),TR('반 왔다! 나머지 반도 같이 채우자'),TR('벌써 절반이야. 좋은 흐름이야')],
+  near:[TR('병이 거의 다 찼어! 조금만 더!'),TR('곧 넘칠 것 같아! 힘내!'),TR('마지막 한 칸만 남았어')],
+  rest:[TR('{s} 반 나눠 먹자! 반은 네 거야'),TR('쭉~ 기지개 켜자'),TR('창밖 한 번 보고 와'),TR('눈 감고 10초만 쉬자'),TR('물 마시고 와, 여기서 기다릴게'),TR('잘했어. 잠깐 쉬어 가자'),TR('스트레칭 같이 하자! 하나, 둘'),TR('쉬는 것도 공부야')],
+  night:[TR('고마워… 잘 자'),TR('오늘도 같이 해 줘서 고마워'),TR('내일 또 만나… zZ'),TR('이불 꼭 덮고 자'),TR('꿈에서도 같이 공부하자…'),TR('오늘 수고 많았어. 잘 자')],
+  done:[TR('수고했어! 한 판 끝!'),TR('방금 거 진짜 잘했어'),TR('우리 호흡 잘 맞는다'),TR('하나 더 하면 전설이야'),TR('쉬었다가 또 하자!'),TR('오늘 기록이 하나 늘었어!'),TR('끝까지 해냈네. 멋있다')],
+  morning:[TR('좋은 아침! 오늘 뭐부터 할까?'),TR('아침 햇살 좋다~'),TR('일찍 일어났네! 멋져'),TR('아침엔 머리가 맑아. 지금 해 볼까?')],
+  day:[TR('나 책상 정리해 놨어'),TR('언제 시작할 거야? 나는 준비됐어'),TR('타이머 누르면 바로 따라갈게'),TR('오늘 목표 같이 채우자'),TR('딱 10분만 같이 해 볼래?'),TR('점심은 맛있게 먹었어?')],
+  evening:[TR('저녁은 먹었어?'),TR('오늘 하루 어땠어?'),TR('조금만 더 해 볼까?'),TR('오늘 마무리 같이 하자')],
+  mon:[TR('월요일이다! 이번 주도 잘 부탁해')],fri:[TR('금요일이다! 조금만 더 힘내')],wkend:[TR('주말에도 하다니 진짜 멋지다'),TR('주말엔 천천히 해도 돼')],
+  sofar:[TR('오늘 벌써 {t}나 했어!'),TR('오늘 {t} 같이 했다. 뿌듯해')]};
+function palPick(list){if(!list||!list.length) return ''; const rc=PAL.recent||(PAL.recent=[]), ok=list.filter(t=>rc.indexOf(t)<0), t=(ok.length?ok:list)[Math.floor(Math.random()*(ok.length?ok:list).length)];
+  rc.push(t); if(rc.length>12) rc.shift(); return t}
+const palVoiced=p=>{const sp=SP[p.sp]; return !!(sp&&(sp.lines||sp.babble)||ANIMAL_LINES[p.sp]||PAL_POL[p.sp])}; // 자기 말투가 있는 동물은 그 말투 위주로
+function palSay(p,k,fill){ // 상황 말(집중·쉬기·밤·마침·아침·낮·저녁)은 자기 말투가 있는 동물이면 그 말투로, 아니면 짝꿍 말 + 기본 말에서 골라요
+  const sit=['focus','rest','night','done','morning','day','evening'].indexOf(k)>=0, own=sit?petLines(k)||[]:[], gen=PAL_TALK[k]||[], f=fill||{};
+  const t=palPick(sit&&palVoiced(p)&&own.length?own:gen.concat(own)); return palJo(t.replace('{s}',f.s||TR('과자')).replace('{t}',f.t||''))}
+function palChat(p,c){ // 가만히 있을 때·집중할 때 가끔 하는 말
+  const hr=hourNow(), wd=wdOf(today()), r=Math.random();
+  if(c.focus) return palSay(p,'focus',{s:sub(T.sub).name||TR('공부')});
+  if(c.m>=30&&r<.25) return palSay(p,'sofar',{t:fmtDur(c.m*60)});
+  if(r<.2){if(wd===0) return palSay(p,'mon'); if(wd===4) return palSay(p,'fri'); if(wd>=5) return palSay(p,'wkend')}
+  return palSay(p,hr<11?'morning':hr<18?'day':'evening')}
 function palLine(p){ // 이름 부르기 · 둘만의 말이 섞인 평소 말
   const me=palMe(), w=me.words||[], hr=hourNow(); if(w.indexOf('owl')>=0&&(hr>=22||hr<3)&&Math.random()<.3) return TR('오늘도 「올빼미 클럽」 출동?');
   if(w.indexOf('sparrow')>=0&&hr>=5&&hr<9&&Math.random()<.3) return TR('「아침 참새단」 회의 시작!'); if(w.indexOf('weekend')>=0&&wdOf(today())>=5&&Math.random()<.3) return TR('「주말 전사」 출근했다!');
@@ -8127,9 +8195,9 @@ function paintPal(force){
   const goal=d.goal||0, prog=goal?m/goal:null, down=d.down&&!d.recovered;
   let pose='stand', mark='', pen=false, joint=''; const hrN=hourNow(), late=(hrN>=23||hrN<5)&&!started;
   if(PAL.ev&&PAL.ev.until>now){pose='cheer'; mark=PAL.ev.k; if(PAL.ev.k==='five') joint='five'}
-  else if(late&&meOn()){pose='sleep'; mark='zz'; joint='night'; if(PAL.nightK!==today()){PAL.nightK=today(); PAL.say=TR('고마워… 잘 자'); PAL.sayT=now+9000}} // 밤에는 짝꿍이 먼저 꾸벅꾸벅 (예전엔 이불을 덮어 줘요
+  else if(late&&meOn()){pose='sleep'; mark='zz'; joint='night'; if(PAL.nightK!==today()){PAL.nightK=today(); PAL.say=palSay(p,'night'); PAL.sayT=now+9000}} // 밤에는 짝꿍이 먼저 꾸벅꾸벅 (예전엔 이불을 덮어 줘요
   else if(F.focus){const ph=Math.floor(now/1000)%40; pose=down&&ph<20?'sad':palStudyPose(p,now); if(ph>=33&&ph<37&&!down){pose='sleep'; mark='zz'} else if(ph===37) mark='!'; else if(prog!=null&&prog>=.7) mark='♪'; else if(elapsedMs()>50*6e4&&ph<6) mark='sweat'}
-  else if(F.rest){pose=Math.floor(now/2400)%2?'happy':'stand'; joint='snack'; if(PAL.restK!==T.segStart+'|'+T.count){PAL.restK=T.segStart+'|'+T.count; const L=palMe().likes||{}; PAL.say=palJo(TR('{s} 반 나눠 먹자! 반은 네 거야').replace('{s}',L.snack||TR('과자'))); PAL.sayT=now+9000}} // 쉬는 시간엔 간식을 반씩
+  else if(F.rest){pose=Math.floor(now/2400)%2?'happy':'stand'; joint='snack'; if(PAL.restK!==T.segStart+'|'+T.count){PAL.restK=T.segStart+'|'+T.count; const L=palMe().likes||{}; PAL.say=palSay(p,'rest',{s:L.snack}); PAL.sayT=now+9000}} // 쉬는 시간엔 간식을 반씩
   else if(paused){pose='stand'; pen=true; mark='?'}
   else{pose=down?'sad':Math.floor(now/7000)%3===0?wagOr(p.sp,'happy'):'stand'; pen=!down}
   const seq=SEQ[pose]||[pose], frame=seq[Math.floor(now/300)%seq.length];
@@ -8137,6 +8205,13 @@ function paintPal(force){
   const sig=[p.id,JSON.stringify(p.wear||{}),frame,mark,f,pen,m,goal,d.full?1:0,timeOfDay(),palSubj(),F.focus?1:0,mf,ME.sig,joint,XM()?xwWeeks()+JSON.stringify(xmSocks())+xmTT()[0]:''].join('|');
   let scene=box.querySelector('.palscene'); if(!scene){box.replaceChildren(); scene=h('div',{class:'palscene pix'}); box.append(h('button',{class:'quiet palx','aria-label':TR('공부 짝꿍 숨기기'),title:TR('숨기기'),onclick:()=>{try{localStorage.setItem('align.palHide','1')}catch(e){} paintPal(1)}},'×'),scene,h('div',{class:'palbub'}),h('div',{class:'palinfo small'}))}
   if(scene.dataset.sig!==sig){scene.dataset.sig=sig; scene.replaceChildren(palScene(p,st,frame,{bottle:goal?Math.min(1,prog):null,books:Math.floor(m/30),cups:Math.floor(m/60),subj:palSubj(),penDown:pen,mark,f,focus:F.focus,prop:PAL_PROP[p.sp],me:mf,joint,xw:XM()?(xmDec()?4:xwWeeks()):0,socks:XM()?xmMembers().map((q,i)=>xmSockOf(q.id,i)):[],tt:XM()?xmTT()[2]:null}))}
+  // 가끔 하는 말: 집중 시작 · 25분 · 50분 · 목표 병 반/거의 · 그 밖엔 몇 분마다 한마디
+  {const busy=PAL.say&&now<PAL.sayT, sk=T.segs&&T.segs[0]?T.segs[0][0]:T.segStart, em=F.focus?elapsedMs()/6e4:0, say1=t=>{PAL.say=t; PAL.sayT=now+8000; PAL.nextChat=now+(F.focus?24e4:12e4)*(.7+Math.random()*.6)};
+    if(F.focus&&PAL.wasFocus===false&&!busy&&Math.random()<.6) say1(palSay(p,'start'));
+    else if(F.focus&&em>=25&&PAL.msK!==sk+'|'+(em>=50?50:25)){PAL.msK=sk+'|'+(em>=50?50:25); if(!busy) say1(palSay(p,em>=50?'f50':'f25'))}
+    else if(prog!=null&&prog<1&&prog>=.5&&PAL.gK!==k+(prog>=.9?'n':'h')){const was=PAL.gK; PAL.gK=k+(prog>=.9?'n':'h'); if(!busy&&was!==undefined) say1(palSay(p,prog>=.9?'near':'half'))}
+    else if(!busy&&!late&&!down&&!paused&&!F.rest&&now>=(PAL.nextChat||(PAL.nextChat=now+2e4))){say1(palChat(p,{focus:F.focus,m}))}
+    PAL.wasFocus=F.focus}
   // 말풍선: 물어볼 게 있으면 버튼과 함께, 아니면 방금 한 말
   const ask=palAsk(p), bub=box.querySelector('.palbub'), say=PAL.say&&(!PAL.sayT||now<PAL.sayT)?PAL.say:'', bsig=ask?'a:'+ask.t:say?'s:'+say:F.focus?'f':'';
   if(bub.dataset.sig!==bsig){bub.dataset.sig=bsig; const done=()=>{bub.dataset.sig='-'; paintPal(1)}; // 답한 뒤엔 꼭 다시 그려요 (다음 말이 없어도 말풍선이 닫히게)
@@ -8460,7 +8535,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v271'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v272'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
