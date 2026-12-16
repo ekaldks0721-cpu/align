@@ -8088,21 +8088,55 @@ const PAL_Q=[['snack',TR('제일 좋아하는 간식이 뭐야?'),[TR('초콜릿
   ['power',TR('공부하다 지치면 뭐가 힘이 돼?'),[TR('응원'),TR('맛있는 거'),TR('잠깐 쉬기'),TR('음악'),TR('친구')],TR('지칠 땐 내가 {v} 챙겨 줄게')],
   ['season',TR('제일 좋아하는 계절은?'),PAL_SEASONS,TR('나도 {v} 좋아!')],
   ['goal',TR('요즘 꼭 이루고 싶은 목표가 있어?'),[],TR('{v}! 같이 이루자')],
-  ['motto',TR('좋아하는 말이나 다짐 있어?'),[],TR('좋은 말이다. 나도 외워 둘게')]];
+  ['motto',TR('좋아하는 말이나 다짐 있어?'),[],TR('좋은 말이다. 나도 외워 둘게')],
+  ['color',TR('제일 좋아하는 색은?'),[TR('파랑'),TR('분홍'),TR('초록'),TR('노랑'),TR('보라'),TR('검정')],TR('{v}! 나도 {v} 좋아')],
+  ['animal',TR('나 말고 제일 좋아하는 동물은?'),[TR('강아지'),TR('고양이'),TR('토끼'),TR('햄스터'),TR('펭귄'),TR('곰')],TR('{v}… 나보다 좋아하면 안 돼! 농담이야')],
+  ['wake',TR('보통 몇 시에 일어나?'),[TR('6시 전'),TR('7시쯤'),TR('8시쯤'),TR('9시 넘어서')],TR('{v}! 기억해 둘게')],
+  ['sleep',TR('보통 몇 시에 자?'),[TR('10시 전'),TR('11시쯤'),TR('12시쯤'),TR('1시 넘어서')],TR('{v}! 너무 늦게 자면 내가 말할 거야')],
+  ['breakfast',TR('아침은 챙겨 먹어?'),[TR('꼭 먹어'),TR('가끔'),TR('안 먹어')],TR('알겠어! 아침은 중요해')],
+  ['routine',TR('공부 시작 전에 꼭 하는 거 있어?'),[TR('책상 정리'),TR('물 떠 오기'),TR('스트레칭'),TR('음악 틀기'),TR('계획 세우기')],TR('{v}! 좋은 습관이다')],
+  ['hard',TR('공부할 때 제일 힘든 건 뭐야?'),[TR('집중이 안 돼'),TR('졸려'),TR('휴대폰'),TR('양이 많아'),TR('의욕이 없어')],TR('그럴 땐 내가 옆에서 도와줄게')],
+  ['cheer',TR('어떤 응원이 제일 힘이 돼?'),[TR('잘하고 있어'),TR('할 수 있어'),TR('조금만 더'),TR('쉬어도 돼')],TR('알겠어. 꼭 그렇게 말해 줄게')],
+  ['reward',TR('공부 끝나고 나한테 주는 상은?'),[TR('간식'),TR('게임'),TR('영상 보기'),TR('낮잠'),TR('산책')],TR('{v}! 끝나면 꼭 챙기자')],
+  ['good',TR('제일 자신 있는 과목은?'),null,TR('{v}! 역시 멋있다')],
+  ['exam',TR('요즘 제일 신경 쓰이는 시험은?'),[],TR('{v}… 같이 준비하자. 잘 될 거야')],
+  ['sport',TR('좋아하는 운동 있어?'),[TR('축구'),TR('농구'),TR('수영'),TR('요가'),TR('걷기'),TR('운동은 별로')],TR('알겠어! 기억해 둘게')],
+  ['singer',TR('좋아하는 가수나 노래는?'),[],TR('{v}! 나도 들어 볼게')],
+  ['movie',TR('좋아하는 영화나 드라마는?'),[],TR('{v}! 재밌겠다')],
+  ['book',TR('좋아하는 책이나 만화는?'),[],TR('{v}! 나중에 나도 읽어 볼래')],
+  ['game',TR('좋아하는 게임은?'),[],TR('{v}! 나도 해 보고 싶다')],
+  ['weekend',TR('주말엔 보통 뭐 해?'),[TR('늦잠'),TR('친구 만나기'),TR('밀린 공부'),TR('집에서 쉬기'),TR('나들이')],TR('{v}! 좋다')],
+  ['trip',TR('제일 가 보고 싶은 곳은?'),[TR('제주도'),TR('일본'),TR('유럽'),TR('미국'),TR('바다'),TR('우주')],TR('{v}! 언젠가 같이 가자')],
+  ['wish',TR('요즘 갖고 싶은 거 있어?'),[],TR('{v}! 열심히 하면 생길 거야')],
+  ['friend',TR('제일 친한 친구 이름은?'),[],TR('{v}! 나도 언젠가 인사하고 싶어')],
+  ['family',TR('가족 중에 누구랑 제일 친해?'),[TR('엄마'),TR('아빠'),TR('언니·누나'),TR('오빠·형'),TR('동생'),TR('할머니·할아버지')],TR('{v}! 좋은 사이구나')],
+  ['mypet',TR('집에서 키우는 동물 있어? 이름은?'),[TR('없어')],TR('알겠어! 기억해 둘게')],
+  ['fear',TR('무서워하는 거 있어?'),[TR('벌레'),TR('귀신'),TR('높은 곳'),TR('어둠'),TR('시험'),TR('없어')],TR('무서울 땐 내가 지켜 줄게')],
+  ['mood',TR('기분이 안 좋을 땐 뭐 해?'),[TR('잠자기'),TR('맛있는 거 먹기'),TR('음악 듣기'),TR('친구랑 수다'),TR('산책')],TR('그렇구나. 그럴 땐 나도 옆에 있을게')],
+  ['happy',TR('요즘 제일 행복했던 순간은?'),[],TR('듣기만 해도 좋다! 기억해 둘게')],
+  ['best',TR('네가 제일 잘하는 건 뭐야?'),[],TR('{v}! 진짜 멋있다')],
+  ['kid',TR('어릴 때 꿈은 뭐였어?'),[],TR('{v}! 귀엽다')],
+  ['worry',TR('요즘 고민 있어? 나한테는 말해도 돼'),[TR('없어')],TR('말해 줘서 고마워. 혼자 고민하지 마')],
+  ['mbti',TR('MBTI가 뭐야?'),[],TR('{v}! 어쩐지 그런 것 같았어')],
+  ['thanks',TR('요즘 고마운 사람 있어?'),[],TR('{v}! 나중에 고맙다고 꼭 말해 줘')]];
+const PAL_QG=[[TR('나에 대해'),['bday','mbti','color','animal','season','kid','best','mypet']],[TR('좋아하는 것'),['snack','food','drink','music','singer','movie','book','game','hobby','sport','trip','wish']],
+  [TR('하루 생활'),['wake','sleep','breakfast','time','place','routine','break','reward','weekend']],[TR('공부'),['fav','hate','good','exam','hard','power','cheer','goal','dream','motto']],
+  [TR('마음과 사람'),['friend','family','thanks','happy','mood','fear','worry']]];
 /* 기억한 것으로 하는 말: 상황마다 몇 개씩 ({v} = 대답) */
 const PAL_MEL={
-  start:[['place',TR('오늘은 {v}에서 하는 거야?')],['motto',TR('"{v}" 잊지 말자!')],['goal',TR('{v}, 오늘도 한 걸음!')],['drink',TR('{v} 챙겼어? 시작하자!')]],
-  focus:[['drink',TR('{v} 한 모금 마셔 가면서 해')],['dream',TR('{v}, 지금 하는 게 다 거기로 가는 길이야')],['goal',TR('{v} 생각하면서 조금만 더!')],['music','music']],
-  f50:[['power',TR('지칠 땐 {v}이(가) 힘이 된다고 했지? 조금만 더!')]],
-  rest:[['break',TR('쉬는 시간이다! {v} 할 거지?')],['drink',TR('{v} 한 잔 하고 와!')],['snack',TR('{v} 먹을 시간이야!')]],
-  done:[['goal',TR('{v}에 또 가까워졌어!')],['hobby',TR('수고했어! 이제 {v} 해도 돼')],['food',TR('잘했으니까 {v} 먹어도 돼!')]],
-  morning:[['time',TR('아침에 잘 된다더니! 지금이 딱 좋을 때야'),TR('아침')],['goal',TR('오늘도 {v} 향해 가 보자')]],
-  day:[['season',TR('{v}이다! 네가 제일 좋아하는 계절이야')],['hobby',TR('공부 끝나면 {v} 하자!')],['place',TR('오늘도 {v}에서 같이 하자')],['motto',TR('"{v}" 기억하지?')]],
-  evening:[['food',TR('저녁에 {v} 먹으면 좋겠다…')],['time',TR('저녁에 잘 된다더니! 지금 집중 잘 되지?'),TR('저녁')],['hobby',TR('오늘 {v} 할 시간 있어?')]],
-  night:[['dream',TR('꿈에서 {v} 이루는 꿈 꿔')],['time',TR('밤에 잘 된다고 해도 잠은 꼭 자야 해'),TR('밤')]]};
+  start:[['routine',TR('{v} 했어? 그럼 시작!')],['best',TR('{v} 잘하는 너라면 이것도 할 수 있어')],['exam',TR('{v} 준비, 오늘도 한 칸!')],['good',TR('{v}처럼 이것도 금방 잘하게 될 거야')],['place',TR('오늘은 {v}에서 하는 거야?')],['motto',TR('"{v}" 잊지 말자!')],['goal',TR('{v}, 오늘도 한 걸음!')],['drink',TR('{v} 챙겼어? 시작하자!')]],
+  focus:[['exam',TR('{v} 대비 중이구나. 잘 될 거야')],['singer',TR('{v} 노래 들으면서 하면 더 잘 될 것 같아')],['hard',TR('{v}… 그래도 지금 잘 버티고 있어'),TR('집중이 안 돼')],['hard',TR('졸리면 물 한 잔! 나도 눈 크게 뜰게'),TR('졸려')],['hard',TR('휴대폰은 내가 지키고 있을게. 집중!'),TR('휴대폰')],['drink',TR('{v} 한 모금 마셔 가면서 해')],['dream',TR('{v}, 지금 하는 게 다 거기로 가는 길이야')],['goal',TR('{v} 생각하면서 조금만 더!')],['music','music']],
+  f50:[['cheer',TR('{v}!')],['mood',TR('힘들면 잠깐 {v}도 괜찮아')],['power',TR('지칠 땐 {v}이(가) 힘이 된다고 했지? 조금만 더!')]],
+  rest:[['sport',TR('쉬는 시간에 몸 좀 풀자! {v} 하는 것처럼')],['singer',TR('{v} 노래 한 곡 듣고 와!')],['animal',TR('{v} 영상 하나 보고 와. 귀여운 걸로')],['break',TR('쉬는 시간이다! {v} 할 거지?')],['drink',TR('{v} 한 잔 하고 와!')],['snack',TR('{v} 먹을 시간이야!')]],
+  done:[['reward',TR('약속한 {v} 시간이야!')],['trip',TR('이렇게 하다 보면 {v}도 갈 수 있어!')],['wish',TR('열심히 했으니까 {v}에 한 걸음 더!')],['movie',TR('다 끝나면 {v} 한 편 보자')],['family',TR('{v}한테 오늘 공부한 거 자랑해!')],['cheer',TR('{v}! 진짜로')],['goal',TR('{v}에 또 가까워졌어!')],['hobby',TR('수고했어! 이제 {v} 해도 돼')],['food',TR('잘했으니까 {v} 먹어도 돼!')]],
+  morning:[['breakfast',TR('아침 조금이라도 먹고 하자!'),TR('안 먹어')],['breakfast',TR('아침 먹었어? 든든하게 시작하자'),TR('꼭 먹어')],['wake',TR('{v}에 일어난다더니 오늘도 부지런하다!')],['time',TR('아침에 잘 된다더니! 지금이 딱 좋을 때야'),TR('아침')],['goal',TR('오늘도 {v} 향해 가 보자')]],
+  day:[['color',TR('오늘 {v} 들어간 거 입었어?')],['mypet',TR('{v}한테도 안부 전해 줘!')],['happy',TR('{v} 얘기 또 해 줘. 들을 때마다 좋아')],['kid',TR('어릴 땐 {v}이(가) 꿈이었다며? 귀엽다')],['game',TR('공부 끝나면 {v} 한 판?')],['book',TR('{v} 요즘도 읽어?')],['season',TR('{v}이다! 네가 제일 좋아하는 계절이야')],['hobby',TR('공부 끝나면 {v} 하자!')],['place',TR('오늘도 {v}에서 같이 하자')],['motto',TR('"{v}" 기억하지?')]],
+  evening:[['friend',TR('오늘 {v}한테 연락해 봤어?')],['thanks',TR('{v}한테 고맙다고 말했어?')],['worry',TR('{v}… 아직도 신경 쓰여? 내가 옆에 있을게')],['food',TR('저녁에 {v} 먹으면 좋겠다…')],['time',TR('저녁에 잘 된다더니! 지금 집중 잘 되지?'),TR('저녁')],['hobby',TR('오늘 {v} 할 시간 있어?')]],
+  night:[['sleep',TR('{v}에 잔다며, 슬슬 준비하자')],['fear',TR('{v} 나오면 내가 쫓아낼게. 잘 자')],['happy',TR('오늘도 {v} 같은 좋은 일이 있었으면')],['dream',TR('꿈에서 {v} 이루는 꿈 꿔')],['time',TR('밤에 잘 된다고 해도 잠은 꼭 자야 해'),TR('밤')]]};
 const PAL_MUSIC_SAY=[TR('조용히 있을게. 쉿'),TR('잔잔한 노래 틀어 줄까? ♪'),TR('신나는 노래 틀까? 둠칫둠칫'),TR('빗소리 틀어 놓을까?')];
+const PAL_NO=new RegExp('^('+[TR('없어'),TR('운동은 별로')].join('|')+')$');
 function palMeLine(k){const L=palMe().likes||{};
-  const ok=(PAL_MEL[k]||[]).filter(([key,,need])=>L[key]!=null&&L[key]!==''&&(!need||L[key]===need)&&(key!=='season'||PAL_SEASONS.indexOf(L.season)===[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()])).map(([key,t])=>{
+  const ok=(PAL_MEL[k]||[]).filter(([key,,need])=>L[key]!=null&&L[key]!==''&&(need?L[key]===need:!PAL_NO.test(L[key])&&key!=='breakfast'&&key!=='hard')&&(key!=='season'||PAL_SEASONS.indexOf(L.season)===[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()])).map(([key,t])=>{
     if(t==='music'){const i=PAL_MUSIC.indexOf(L.music); return i>=0?PAL_MUSIC_SAY[i]:TR('오늘도 {v} 틀어 놓을까?').replace('{v}',L.music)} return palJo(t.replace('{v}',L[key]))});
   return ok.length?palPick(ok):''}
 function palBdayToday(){const b=(palMe().likes||{}).bday; return !!b&&today().slice(5)===b}
@@ -8146,8 +8180,8 @@ function palAsk(p){
   if(d.down&&!d.downAck&&!d.recovered) return {t:d.down,chips:[[TR('같이 하자!'),()=>{palSetDay({downAck:1}); PAL.say=TR('…응. 네가 하면 나도 해 볼게')}]]};
   if(d.worry&&!d.worry.ans) return {t:d.worry.t,chips:PAL_COMFORT.map(c=>[c,()=>{palSetDay({worry:Object.assign({},d.worry,{ans:c})}); PAL.say=TR('…고마워. 조금 나아졌어')}]),input:{ph:TR('직접 한마디'),ok:v=>{palSetDay({worry:Object.assign({},d.worry,{ans:v.slice(0,40)})}); PAL.say=TR('…고마워. 조금 나아졌어')}}};
   if(d.req&&!d.req.st){const q=PAL_REQ.find(x=>x[0]===d.req.k); return {t:q[1],chips:[[q[2],()=>{const now={st:'on',base:rewardDay(k),tb:tasksOf(k).filter(t=>t.done).length}; if(['water','stretch','early'].indexOf(q[0])>=0){palSetDay({req:Object.assign({},d.req,now,{st:'done'})}); palReqDone(p)} else palSetDay({req:Object.assign({},d.req,now)})}],[TR('다음에'),()=>palSetDay({req:Object.assign({},d.req,{st:'no'})})]]}}
-  {const q=PAL_Q.find(x=>(me.likes||{})[x[0]]==null); if(q&&r(5)<65&&!d.qa){const set=v=>{if(q[4]){const nv=q[4](v); if(!nv){toast(TR('날짜를 알아보지 못했어요. 예: 3월 14일')); return} v=nv} palSetMe({likes:Object.assign({},palMe().likes||{},{[q[0]]:v})}); palSetDay({qa:1}); PAL.say=palJo((q[3]||TR('기억해 둘게!')).replace('{v}',q[4]?'':v))};
-    const opts=q[2]||subs().filter(s=>!hiddenSub(s)).slice(0,6).map(s=>s.name); return {t:q[1],chips:opts.map(o=>[o,()=>set(o)]),input:{ph:q[5]||TR('직접 쓰기'),ok:v=>set(v.slice(0,20))},skip:()=>palSetDay({qa:1})}}}
+  {const q=PAL_Q.find(x=>(me.likes||{})[x[0]]==null); if(q&&r(5)<70&&(d.qa||0)<2&&(!d.qa||Date.now()-(d.qaT||0)>72e5)){const set=v=>{if(q[4]){const nv=q[4](v); if(!nv){toast(TR('날짜를 알아보지 못했어요. 예: 3월 14일')); return} v=nv} palSetMe({likes:Object.assign({},palMe().likes||{},{[q[0]]:v})}); palSetDay({qa:(d.qa||0)+1,qaT:Date.now()}); PAL.say=palJo((q[3]||TR('기억해 둘게!')).replace('{v}',q[4]?'':v))};
+    const opts=q[2]||subs().filter(s=>!hiddenSub(s)).slice(0,6).map(s=>s.name); return {t:q[1],chips:opts.map(o=>[o,()=>set(o)]),input:{ph:q[5]||TR('직접 쓰기'),ok:v=>set(v.slice(0,20))},skip:()=>palSetDay({qa:2})}}}
   if(r(3)<35&&!d.hab){const l=palHabits(); if(l.length) return {t:l[seed%l.length],chips:[[TR('오, 그러네!'),()=>palSetDay({hab:1})]]}}
   if(r(11)<14&&!d.memo){const ms=items('mem').filter(m=>m.date<=addDays(k,-3)); if(ms.length){const m=ms[seed%ms.length]; return {t:TR('이날 기억나? {d} · {t}').replace('{d}',mdOf(m.date)).replace('{t}',m.text),chips:[[TR('기억나!'),()=>palSetDay({memo:1})],[TR('앨범 보기'),()=>{palSetDay({memo:1}); palAlbum()}]]}}}
   return null}
@@ -8212,7 +8246,7 @@ function palChat(p,c){ // 가만히 있을 때·집중할 때 가끔 하는 말
   if(palBdayToday()&&PAL.bdK!==today()){PAL.bdK=today(); const n=palMe().name; return (n?n+', ':'')+TR('생일 축하해!! 🎂 오늘은 네가 주인공이야')}
   if(c.focus) return palSay(p,'focus',{s:sub(T.sub).name||TR('공부')});
   if(c.m>=30&&r<.25) return palSay(p,'sofar',{t:fmtDur(c.m*60)});
-  if(r<.2){if(wd===0) return palSay(p,'mon'); if(wd===4) return palSay(p,'fri'); if(wd>=5) return palSay(p,'wkend')}
+  if(r<.2){if(wd===0) return palSay(p,'mon'); if(wd===4) return palSay(p,'fri'); if(wd>=5){const v=(palMe().likes||{}).weekend; return v&&Math.random()<.4?palJo(TR('주말이다! {v} 할 시간도 꼭 챙겨').replace('{v}',v)):palSay(p,'wkend')}}
   return palSay(p,hr<11?'morning':hr<18?'day':'evening')}
 function palLine(p){ // 이름 부르기 · 둘만의 말이 섞인 평소 말
   const me=palMe(), w=me.words||[], hr=hourNow(); if(w.indexOf('owl')>=0&&(hr>=22||hr<3)&&Math.random()<.3) return TR('오늘도 「올빼미 클럽」 출동?');
@@ -8265,7 +8299,9 @@ function paintPal(force){
 function palKnowDlg(){ // 짝꿍이 물어보고 기억한 것: 보고 고치고 지울 수 있어요 (비우면 나중에 다시 물어봐요)
   const L=palMe().likes||{}, show=(q,v)=>v==null?'':q[0]==='bday'?(+v.slice(0,2))+TR('월 ')+(+v.slice(3))+TR('일'):v;
   const rows=PAL_Q.map(q=>{const inp=h('input',{type:'text',value:show(q,L[q[0]]),maxlength:20,placeholder:q[5]||(q[2]&&q[2].length?TR('예: ')+q[2].slice(0,3).join(', '):TR('아직 몰라요')),'aria-label':q[1]}); return {q,inp,el:h('label',null,q[1],inp)}});
-  openDlg('📝 '+TR('짝꿍이 아는 나'),h('div',null,h('p',{class:'small muted',style:'margin:0 0 .6rem'},TR('짝꿍이 하루에 하나씩 물어보고 기억해 두는 것들이에요. 짝꿍이 이걸 기억해서 말을 걸어요. 칸을 비우면 잊어버리고, 나중에 다시 물어봐요.')),...rows.map(r=>r.el)),
+  const by=k=>rows.find(r=>r.q[0]===k), inG=new Set([].concat(...PAL_QG.map(g=>g[1]))), rest=rows.filter(r=>!inG.has(r.q[0])), known=rows.filter(r=>L[r.q[0]]!=null).length;
+  openDlg('📝 '+TR('짝꿍이 아는 나')+' '+known+'/'+rows.length,h('div',null,h('p',{class:'small muted',style:'margin:0 0 .6rem'},TR('짝꿍이 하루에 한두 개씩 물어보고 기억해 두는 것들이에요. 짝꿍이 이걸 기억해서 말을 걸어요. 칸을 비우면 잊어버리고, 나중에 다시 물어봐요.')),
+    ...PAL_QG.map(([t,ks])=>h('div',null,h('h3',{style:'margin:.8rem 0 .3rem;font-size:1rem'},t),...ks.map(by).filter(Boolean).map(r=>r.el))),...rest.map(r=>r.el)),
     [h('button',{onclick:closeDlg},TR('취소')),h('button',{class:'primary',onclick:()=>{const nl=Object.assign({},palMe().likes||{}); for(const r of rows){const v=r.inp.value.trim(); if(!v){delete nl[r.q[0]]; continue}
       if(r.q[4]){const nv=r.q[4](v); if(!nv){toast(TR('날짜를 알아보지 못했어요. 예: 3월 14일')); r.inp.focus(); return} nl[r.q[0]]=nv} else nl[r.q[0]]=v.slice(0,20)}
       palSetMe({likes:nl}); closeDlg(); paintPal(1); toast(TR('저장했어요'))}},TR('저장'))])}
@@ -8576,7 +8612,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v273'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v274'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
