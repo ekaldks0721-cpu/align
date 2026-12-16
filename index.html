@@ -8072,8 +8072,40 @@ const PAL_WORRY={brewster:TR('……요즘 손님이 줄어든 것 같아 걱정
 const PAL_WORRY_ANY=[TR('나 요즘 털이 푸석한 것 같아'),TR('산책을 못 가서 좀 우울해'),TR('꿈에서 시험을 망쳤어…'),TR('나 쓸모없는 것 같을 때가 있어'),TR('다들 나보다 잘하는 것 같아')];
 const PAL_COMFORT=[TR('괜찮아, 잘하고 있어'),TR('같이 해 보자!'),TR('오늘은 쉬어도 돼')];
 const PAL_REQ=[['more15',TR('오늘 15분만 같이 더 하자!'),TR('좋아!')],['water',TR('물 한 잔 마셔 줘. 나도 마실게'),TR('마셨어!')],['stretch',TR('같이 기지개 켜자, 으쌰!'),TR('쭉~ 켰어!')],['task1',TR('오늘 할 일 하나만 끝내 줘!'),TR('좋아!')],['early',TR('오늘은 일찍 자자. 약속!'),TR('약속!')]];
-const PAL_Q=[['snack',TR('제일 좋아하는 간식이 뭐야?'),[TR('초콜릿'),TR('과자'),TR('과일'),TR('커피'),TR('떡볶이'),TR('아이스크림')]],['fav',TR('제일 좋아하는 과목은 뭐야?'),null],['hate',TR('제일 하기 싫은 과목은?'),null],
-  ['time',TR('언제 공부가 제일 잘 돼?'),[TR('아침'),TR('낮'),TR('저녁'),TR('밤')]],['dream',TR('꿈이 뭐야? 나한테만 알려 줘'),[]]];
+/* 짝꿍이 하나씩 물어보고 기억하는 것: [키, 질문, 고를 것(null이면 과목, []면 직접 쓰기만), 대답한 뒤 한마디, 대답 고치기] */
+const PAL_BDAY=v=>{const m=String(v).match(/(\d{1,2})\D+(\d{1,2})/); if(!m) return null; const M=+m[1], D=+m[2]; return M>=1&&M<=12&&D>=1&&D<=31?String(M).padStart(2,'0')+'-'+String(D).padStart(2,'0'):null};
+const PAL_SEASONS=[TR('봄'),TR('여름'),TR('가을'),TR('겨울')], PAL_MUSIC=[TR('조용한 게 좋아'),TR('잔잔한 음악'),TR('신나는 음악'),TR('빗소리 같은 소리')];
+const PAL_Q=[['snack',TR('제일 좋아하는 간식이 뭐야?'),[TR('초콜릿'),TR('과자'),TR('과일'),TR('커피'),TR('떡볶이'),TR('아이스크림')],TR('{v}! 다음 쉬는 시간에 같이 먹자')],
+  ['fav',TR('제일 좋아하는 과목은 뭐야?'),null,TR('{v} 할 땐 나도 신나게 할게!')],['hate',TR('제일 하기 싫은 과목은?'),null,TR('{v} 할 땐 내가 더 응원할게')],
+  ['time',TR('언제 공부가 제일 잘 돼?'),[TR('아침'),TR('낮'),TR('저녁'),TR('밤')],TR('{v}에 잘 되는구나! 기억해 둘게')],['dream',TR('꿈이 뭐야? 나한테만 알려 줘'),[],TR('{v}… 멋지다. 비밀 지킬게')],
+  ['bday',TR('네 생일은 언제야? 꼭 축하해 주고 싶어'),[],TR('기억해 둘게! 그날 제일 먼저 축하할게'),PAL_BDAY,TR('예: 3월 14일')],
+  ['drink',TR('공부할 때 뭐 마셔?'),[TR('물'),TR('커피'),TR('차'),TR('우유'),TR('주스'),TR('탄산음료')],TR('나도 {v} 좋아해!')],
+  ['music',TR('공부할 때 음악 들어?'),PAL_MUSIC,TR('알겠어, 그렇게 해 줄게')],
+  ['place',TR('어디서 공부하는 게 제일 좋아?'),[TR('집'),TR('도서관'),TR('카페'),TR('독서실'),TR('학교')],TR('{v}! 나도 따라갈게')],
+  ['break',TR('쉬는 시간엔 뭐 하는 게 좋아?'),[TR('산책'),TR('스트레칭'),TR('낮잠'),TR('간식 먹기'),TR('휴대폰 보기'),TR('멍때리기')],TR('{v}! 좋은 방법이야')],
+  ['food',TR('제일 좋아하는 음식은?'),[TR('치킨'),TR('피자'),TR('떡볶이'),TR('라면'),TR('초밥'),TR('엄마 밥')],TR('{v}! 듣기만 해도 배고프다')],
+  ['hobby',TR('공부 말고 좋아하는 건 뭐야?'),[TR('게임'),TR('운동'),TR('그림'),TR('노래'),TR('영화'),TR('책')],TR('{v} 좋다! 공부 끝나면 실컷 하자')],
+  ['power',TR('공부하다 지치면 뭐가 힘이 돼?'),[TR('응원'),TR('맛있는 거'),TR('잠깐 쉬기'),TR('음악'),TR('친구')],TR('지칠 땐 내가 {v} 챙겨 줄게')],
+  ['season',TR('제일 좋아하는 계절은?'),PAL_SEASONS,TR('나도 {v} 좋아!')],
+  ['goal',TR('요즘 꼭 이루고 싶은 목표가 있어?'),[],TR('{v}! 같이 이루자')],
+  ['motto',TR('좋아하는 말이나 다짐 있어?'),[],TR('좋은 말이다. 나도 외워 둘게')]];
+/* 기억한 것으로 하는 말: 상황마다 몇 개씩 ({v} = 대답) */
+const PAL_MEL={
+  start:[['place',TR('오늘은 {v}에서 하는 거야?')],['motto',TR('"{v}" 잊지 말자!')],['goal',TR('{v}, 오늘도 한 걸음!')],['drink',TR('{v} 챙겼어? 시작하자!')]],
+  focus:[['drink',TR('{v} 한 모금 마셔 가면서 해')],['dream',TR('{v}, 지금 하는 게 다 거기로 가는 길이야')],['goal',TR('{v} 생각하면서 조금만 더!')],['music','music']],
+  f50:[['power',TR('지칠 땐 {v}이(가) 힘이 된다고 했지? 조금만 더!')]],
+  rest:[['break',TR('쉬는 시간이다! {v} 할 거지?')],['drink',TR('{v} 한 잔 하고 와!')],['snack',TR('{v} 먹을 시간이야!')]],
+  done:[['goal',TR('{v}에 또 가까워졌어!')],['hobby',TR('수고했어! 이제 {v} 해도 돼')],['food',TR('잘했으니까 {v} 먹어도 돼!')]],
+  morning:[['time',TR('아침에 잘 된다더니! 지금이 딱 좋을 때야'),TR('아침')],['goal',TR('오늘도 {v} 향해 가 보자')]],
+  day:[['season',TR('{v}이다! 네가 제일 좋아하는 계절이야')],['hobby',TR('공부 끝나면 {v} 하자!')],['place',TR('오늘도 {v}에서 같이 하자')],['motto',TR('"{v}" 기억하지?')]],
+  evening:[['food',TR('저녁에 {v} 먹으면 좋겠다…')],['time',TR('저녁에 잘 된다더니! 지금 집중 잘 되지?'),TR('저녁')],['hobby',TR('오늘 {v} 할 시간 있어?')]],
+  night:[['dream',TR('꿈에서 {v} 이루는 꿈 꿔')],['time',TR('밤에 잘 된다고 해도 잠은 꼭 자야 해'),TR('밤')]]};
+const PAL_MUSIC_SAY=[TR('조용히 있을게. 쉿'),TR('잔잔한 노래 틀어 줄까? ♪'),TR('신나는 노래 틀까? 둠칫둠칫'),TR('빗소리 틀어 놓을까?')];
+function palMeLine(k){const L=palMe().likes||{};
+  const ok=(PAL_MEL[k]||[]).filter(([key,,need])=>L[key]!=null&&L[key]!==''&&(!need||L[key]===need)&&(key!=='season'||PAL_SEASONS.indexOf(L.season)===[3,3,0,0,0,1,1,1,2,2,2,3][new Date().getMonth()])).map(([key,t])=>{
+    if(t==='music'){const i=PAL_MUSIC.indexOf(L.music); return i>=0?PAL_MUSIC_SAY[i]:TR('오늘도 {v} 틀어 놓을까?').replace('{v}',L.music)} return palJo(t.replace('{v}',L[key]))});
+  return ok.length?palPick(ok):''}
+function palBdayToday(){const b=(palMe().likes||{}).bday; return !!b&&today().slice(5)===b}
 const PAL_EXAM={elf:TR("선물 포장 대회"),gingerman:TR("과자 집 짓기 대회"),scarfpeng:TR("얼음 미끄럼 대회"),santaclaus:TR("썰매 운전 시험"),brewster:TR('바리스타 대회'),apollo:TR('노래 오디션'),kk:TR('콘서트'),blathers:TR('화석 감정사 시험'),nook:TR('부동산 자격 시험'),isabelle:TR('안내 방송 대회'),timmy:TR('계산 대회'),tommy:TR('계산 대회'),sponge:TR('보트 운전면허 시험'),baymax:TR('간호 실습 평가'),snowman:TR('얼음 조각 대회'),rudolph:TR('썰매 운전 시험')};
 const palExam=p=>PAL_EXAM[p.sp]||(SP[p.sp]&&SP[p.sp].lines==='PIKMIN'?TR('운반 대회'):SP[p.sp]&&SP[p.sp].food==='bone'?TR('공 물어 오기 대회'):SP[p.sp]&&SP[p.sp].food==='fish'?TR('수영 대회'):TR('달리기 대회'));
 function palDday(){const t0=today(); const d=items('ddays').filter(x=>!x.arch&&x.date>=addDays(t0,-3)).sort((a,b)=>a.date<b.date?-1:1); return d.find(x=>x.date>=t0)||d.find(x=>x.date<t0&&!palDoc('ex-'+x.id))||null}
@@ -8114,8 +8146,8 @@ function palAsk(p){
   if(d.down&&!d.downAck&&!d.recovered) return {t:d.down,chips:[[TR('같이 하자!'),()=>{palSetDay({downAck:1}); PAL.say=TR('…응. 네가 하면 나도 해 볼게')}]]};
   if(d.worry&&!d.worry.ans) return {t:d.worry.t,chips:PAL_COMFORT.map(c=>[c,()=>{palSetDay({worry:Object.assign({},d.worry,{ans:c})}); PAL.say=TR('…고마워. 조금 나아졌어')}]),input:{ph:TR('직접 한마디'),ok:v=>{palSetDay({worry:Object.assign({},d.worry,{ans:v.slice(0,40)})}); PAL.say=TR('…고마워. 조금 나아졌어')}}};
   if(d.req&&!d.req.st){const q=PAL_REQ.find(x=>x[0]===d.req.k); return {t:q[1],chips:[[q[2],()=>{const now={st:'on',base:rewardDay(k),tb:tasksOf(k).filter(t=>t.done).length}; if(['water','stretch','early'].indexOf(q[0])>=0){palSetDay({req:Object.assign({},d.req,now,{st:'done'})}); palReqDone(p)} else palSetDay({req:Object.assign({},d.req,now)})}],[TR('다음에'),()=>palSetDay({req:Object.assign({},d.req,{st:'no'})})]]}}
-  {const q=PAL_Q.find(x=>(me.likes||{})[x[0]]==null); if(q&&r(5)<45&&!d.qa){const set=v=>{palSetMe({likes:Object.assign({},me.likes||{},{[q[0]]:v})}); palSetDay({qa:1}); PAL.say=TR('기억해 둘게!')};
-    const opts=q[2]||subs().filter(s=>!hiddenSub(s)).slice(0,6).map(s=>s.name); return {t:q[1],chips:opts.map(o=>[o,()=>set(o)]),input:{ph:TR('직접 쓰기'),ok:v=>set(v.slice(0,20))},skip:()=>palSetDay({qa:1})}}}
+  {const q=PAL_Q.find(x=>(me.likes||{})[x[0]]==null); if(q&&r(5)<65&&!d.qa){const set=v=>{if(q[4]){const nv=q[4](v); if(!nv){toast(TR('날짜를 알아보지 못했어요. 예: 3월 14일')); return} v=nv} palSetMe({likes:Object.assign({},palMe().likes||{},{[q[0]]:v})}); palSetDay({qa:1}); PAL.say=palJo((q[3]||TR('기억해 둘게!')).replace('{v}',q[4]?'':v))};
+    const opts=q[2]||subs().filter(s=>!hiddenSub(s)).slice(0,6).map(s=>s.name); return {t:q[1],chips:opts.map(o=>[o,()=>set(o)]),input:{ph:q[5]||TR('직접 쓰기'),ok:v=>set(v.slice(0,20))},skip:()=>palSetDay({qa:1})}}}
   if(r(3)<35&&!d.hab){const l=palHabits(); if(l.length) return {t:l[seed%l.length],chips:[[TR('오, 그러네!'),()=>palSetDay({hab:1})]]}}
   if(r(11)<14&&!d.memo){const ms=items('mem').filter(m=>m.date<=addDays(k,-3)); if(ms.length){const m=ms[seed%ms.length]; return {t:TR('이날 기억나? {d} · {t}').replace('{d}',mdOf(m.date)).replace('{t}',m.text),chips:[[TR('기억나!'),()=>palSetDay({memo:1})],[TR('앨범 보기'),()=>{palSetDay({memo:1}); palAlbum()}]]}}}
   return null}
@@ -8172,10 +8204,12 @@ function palPick(list){if(!list||!list.length) return ''; const rc=PAL.recent||(
   rc.push(t); if(rc.length>12) rc.shift(); return t}
 const palVoiced=p=>{const sp=SP[p.sp]; return !!(sp&&(sp.lines||sp.babble)||ANIMAL_LINES[p.sp]||PAL_POL[p.sp])}; // 자기 말투가 있는 동물은 그 말투 위주로
 function palSay(p,k,fill){ // 상황 말(집중·쉬기·밤·마침·아침·낮·저녁)은 자기 말투가 있는 동물이면 그 말투로, 아니면 짝꿍 말 + 기본 말에서 골라요
+  if(PAL_MEL[k]&&Math.random()<.35){const m=palMeLine(k); if(m) return m} // 기억해 둔 것으로 하는 말
   const sit=['focus','rest','night','done','morning','day','evening'].indexOf(k)>=0, own=sit?petLines(k)||[]:[], gen=PAL_TALK[k]||[], f=fill||{};
   const t=palPick(sit&&palVoiced(p)&&own.length?own:gen.concat(own)); return palJo(t.replace('{s}',f.s||TR('과자')).replace('{t}',f.t||''))}
 function palChat(p,c){ // 가만히 있을 때·집중할 때 가끔 하는 말
   const hr=hourNow(), wd=wdOf(today()), r=Math.random();
+  if(palBdayToday()&&PAL.bdK!==today()){PAL.bdK=today(); const n=palMe().name; return (n?n+', ':'')+TR('생일 축하해!! 🎂 오늘은 네가 주인공이야')}
   if(c.focus) return palSay(p,'focus',{s:sub(T.sub).name||TR('공부')});
   if(c.m>=30&&r<.25) return palSay(p,'sofar',{t:fmtDur(c.m*60)});
   if(r<.2){if(wd===0) return palSay(p,'mon'); if(wd===4) return palSay(p,'fri'); if(wd>=5) return palSay(p,'wkend')}
@@ -8221,13 +8255,20 @@ function paintPal(force){
     else if(say){bub.replaceChildren(h('p',null,h('b',null,p.name),' ',...palText(p,say))); bub.hidden=false}
     else bub.hidden=true}
   // 아래 줄: 함께한 시간 · 오늘 목표 병 · 시험 · 추억
-  const info=box.querySelector('.palinfo'), dd=palDday(), tm=palMins(p), isig=[!!meAv(),tm,m,goal,dd&&dd.id,items('mem').length,palMe().name,JSON.stringify(palMe().names||{}),p.id].join('|');
+  const info=box.querySelector('.palinfo'), dd=palDday(), tm=palMins(p), isig=[!!meAv(),tm,m,goal,dd&&dd.id,items('mem').length,JSON.stringify(palMe().likes||{}),palMe().name,JSON.stringify(palMe().names||{}),p.id].join('|');
   if(info.dataset.sig!==isig){info.dataset.sig=isig; const call=palCall(p);
     info.replaceChildren(...[h('span',null,'🐾 '+palJo(TR('{p}와(과) 함께 공부한 시간').replace('{p}',p.name))+' ',h('b',null,fmtDur(tm*60))),
       goal?h('button',{class:'quiet','aria-label':TR('오늘 목표 바꾸기'),onclick:()=>{palSetDay({goal:null,prev:goal}); paintPal(1)}},'🫙 '+TR('오늘 목표')+' '+fmtDur(m*60)+' / '+fmtDur(goal*60)+' ✏️'):h('button',{class:'quiet',onclick:()=>{palSetDay({goal:null}); paintPal(1)}},'🫙 '+TR('목표 정하기')),
       dd?h('span',null,'📅 '+dd.title+' '+(ddDiff(dd.date)>0?'D-'+ddDiff(dd.date):'D-day')+' · '+palJo(TR('{p}도 같은 날 {e}!').replace('{p}',p.name).replace('{e}',palExam(p)))):null,
-      h('button',{class:'quiet',onclick:palAlbum},'📷 '+TR('추억')+' '+items('mem').length),h('button',{class:'quiet',onclick:meDlg},'🧑 '+(meAv()?TR('나 꾸미기'):TR('나도 책상에 앉기'))),h('button',{class:'quiet',onclick:palNameDlg},'💬 '+(call?TR('부르는 이름: {n}').replace('{n}',call):TR('부르는 이름 정하기')))].filter(Boolean))}
+      h('button',{class:'quiet',onclick:palAlbum},'📷 '+TR('추억')+' '+items('mem').length),h('button',{class:'quiet',onclick:palKnowDlg},'📝 '+TR('짝꿍이 아는 나')+' '+PAL_Q.filter(q=>(palMe().likes||{})[q[0]]!=null).length+'/'+PAL_Q.length),h('button',{class:'quiet',onclick:meDlg},'🧑 '+(meAv()?TR('나 꾸미기'):TR('나도 책상에 앉기'))),h('button',{class:'quiet',onclick:palNameDlg},'💬 '+(call?TR('부르는 이름: {n}').replace('{n}',call):TR('부르는 이름 정하기')))].filter(Boolean))}
 }
+function palKnowDlg(){ // 짝꿍이 물어보고 기억한 것: 보고 고치고 지울 수 있어요 (비우면 나중에 다시 물어봐요)
+  const L=palMe().likes||{}, show=(q,v)=>v==null?'':q[0]==='bday'?(+v.slice(0,2))+TR('월 ')+(+v.slice(3))+TR('일'):v;
+  const rows=PAL_Q.map(q=>{const inp=h('input',{type:'text',value:show(q,L[q[0]]),maxlength:20,placeholder:q[5]||(q[2]&&q[2].length?TR('예: ')+q[2].slice(0,3).join(', '):TR('아직 몰라요')),'aria-label':q[1]}); return {q,inp,el:h('label',null,q[1],inp)}});
+  openDlg('📝 '+TR('짝꿍이 아는 나'),h('div',null,h('p',{class:'small muted',style:'margin:0 0 .6rem'},TR('짝꿍이 하루에 하나씩 물어보고 기억해 두는 것들이에요. 짝꿍이 이걸 기억해서 말을 걸어요. 칸을 비우면 잊어버리고, 나중에 다시 물어봐요.')),...rows.map(r=>r.el)),
+    [h('button',{onclick:closeDlg},TR('취소')),h('button',{class:'primary',onclick:()=>{const nl=Object.assign({},palMe().likes||{}); for(const r of rows){const v=r.inp.value.trim(); if(!v){delete nl[r.q[0]]; continue}
+      if(r.q[4]){const nv=r.q[4](v); if(!nv){toast(TR('날짜를 알아보지 못했어요. 예: 3월 14일')); r.inp.focus(); return} nl[r.q[0]]=nv} else nl[r.q[0]]=v.slice(0,20)}
+      palSetMe({likes:nl}); closeDlg(); paintPal(1); toast(TR('저장했어요'))}},TR('저장'))])}
 function palNameDlg(){ // 동물마다 나를 부르는 이름
   const me=palMe(), base=h('input',{type:'text',value:me.name||'',maxlength:12,placeholder:TR('예: 민지')}), ps=pets().filter(p=>stageOf(petXP(p)));
   const rows=ps.map(p=>{const inp=h('input',{type:'text',value:(me.names||{})[p.id]||'',maxlength:12,placeholder:palCall(p,1)||TR('기본 이름을 따라요'),'aria-label':p.name}); return {p,inp,el:h('li',{class:'palname'},petSVG(p.sp,Math.max(1,stageOf(petXP(p))),p.wear||{},'happy',32,petXP(p)),h('b',null,p.name),inp)}});
@@ -8535,7 +8576,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v272'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v273'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
