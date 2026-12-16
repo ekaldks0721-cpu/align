@@ -652,6 +652,7 @@ dialog h3{margin:.9rem 0 .4rem}
 .celeb.out{opacity:0;transition:opacity .2s steps(2)}
 @media (prefers-reduced-motion:no-preference){.celeb{animation:pop .3s steps(3)}}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}100%{transform:translate(-50%,-50%) scale(1)}}
+.jq{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--surface);border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem}.jq .jqq{margin:.2rem 0 .3rem;font-weight:700;font-size:1.05rem}.jq .row{gap:.3rem;flex-wrap:wrap}.jqprev{margin-top:.5rem;display:grid;gap:.15rem}.jqprev button{text-align:left;justify-content:flex-start;white-space:normal}.jqpick{display:grid;gap:.25rem}.jqpick h3{margin:.8rem 0 .2rem;font-size:1rem}.jqpick button{display:block;width:100%;text-align:left;white-space:normal}.jqpick button.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
 .pxtabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:.7rem}
 .pxui .pxtabs button{flex:1 1 auto;min-height:38px;padding:.2em .6em;font-size:14px}
 .pxui .pxtabs button[aria-selected=true]{background:var(--px-ink);color:var(--px-bg);font-weight:700;transform:translate(2px,2px);box-shadow:none}
@@ -2504,7 +2505,7 @@ function renderCalWeek(){
 /* ---------- 일기 ---------- */
 let jDate=today(), jT=null, jBusy=false;
 const jEntry=k=>{const d=S.docs['diary-'+k], it=d&&d[k]; return it&&!it.x?it:null};
-function jSave(k,patch){const cur=jEntry(k), it=Object.assign(cur?clone(cur):{id:k,text:'',photos:[]},patch);
+function jSave(k,patch){const cur=jEntry(k), it=Object.assign(cur?clone(cur):{id:k,text:'',photos:[]},patch); if(it.q==null) it.q=jCurQ(k);
   if(!it.text.trim()&&!it.photos.length&&!it.fav){if(cur) del('diary-'+k,k); return} put('diary-'+k,it); setTimeout(checkProgress,50)}
 let jFav=false;
 function jFlush(){if(jT){clearTimeout(jT); jT=null; const ta=$('#j-text'); if(ta) jSave(jDate,{text:ta.value})}}
@@ -2547,10 +2548,30 @@ function photoDlg(k,id){
       const cur=jEntry(k); if(cur) jSave(k,{photos:cur.photos.filter(x=>x!==id)}); dropPhoto(id); closeDlg(); renderDiary(true)}},TR('지우기')),
     h('button',{onclick:closeDlg},TR('닫기'))]);
 }
+const JQ_CATS=[[TR("오늘"),[TR("오늘 가장 기억에 남는 순간은?"),TR("오늘 나를 웃게 한 건 뭐였어?"),TR("오늘 먹은 것 중 제일 맛있었던 건?"),TR("오늘 가장 집중이 잘 됐던 때는 언제였어?"),TR("오늘 새로 알게 된 것 하나는?"),TR("오늘 나에게 점수를 준다면 몇 점? 이유는?"),TR("오늘 고마웠던 사람은 누구야?"),TR("오늘 아쉬웠던 점과 내일 바꾸고 싶은 점은?"),TR("오늘 들은 말 중에 기억에 남는 말은?"),TR("오늘 하루를 세 단어로 표현한다면?"),TR("오늘 날씨는 내 기분과 닮았어?"),TR("오늘 칭찬받고 싶은 일은?"),TR("오늘 가장 힘들었던 순간은 어떻게 넘겼어?"),TR("오늘 들은 노래 중에 제일 좋았던 건?"),TR("오늘 하루 중 다시 돌아가고 싶은 순간은?"),TR("오늘 내가 한 작은 친절은?"),TR("오늘 가장 많이 한 생각은?"),TR("오늘 미룬 일이 있다면, 왜 미뤘을까?")]],[TR("나"),[TR("요즘 나를 가장 설레게 하는 건?"),TR("내가 좋아하는 나의 모습은?"),TR("요즘 고치고 싶은 습관이 있다면?"),TR("나를 동물에 비유한다면? 이유는?"),TR("나만 아는 나의 장점은?"),TR("스트레스를 받으면 나는 어떻게 변해?"),TR("요즘 빠져 있는 것은?"),TR("내 방에서 제일 좋아하는 물건은?"),TR("나를 한 문장으로 소개한다면?"),TR("친구들이 말하는 나는 어떤 사람이야?"),TR("요즘 나에게 해 주고 싶은 말은?"),TR("내가 가장 편안함을 느끼는 곳은?"),TR("혼자 있을 때 주로 뭐 해?"),TR("요즘 자주 하는 말버릇은?"),TR("내가 정말 싫어하는 것은?"),TR("나의 소확행은?")]],[TR("추억"),[TR("어릴 때 가장 좋아했던 놀이는?"),TR("지금까지 가장 행복했던 생일은?"),TR("기억에 남는 선생님이 있다면?"),TR("가장 기억에 남는 여행은?"),TR("처음으로 뿌듯했던 기억은?"),TR("1년 전 오늘의 나는 무엇을 하고 있었을까?"),TR("다시 먹고 싶은 추억의 음식은?"),TR("가장 크게 웃었던 기억은?"),TR("어릴 때 무서워했던 것은?"),TR("받은 선물 중 가장 기억에 남는 것은?"),TR("잊지 못할 실수는?"),TR("지금의 나를 만든 순간은?")]],[TR("공부와 꿈"),[TR("지금 공부하는 이유는 뭐야?"),TR("요즘 제일 재밌는 과목은? 왜?"),TR("공부가 잘 되는 나만의 비법은?"),TR("이번 주 공부 목표는?"),TR("시험이 끝나면 제일 하고 싶은 건?"),TR("10년 뒤의 나는 어떤 모습일까?"),TR("꼭 이루고 싶은 꿈 하나는?"),TR("존경하는 사람과 그 이유는?"),TR("요즘 공부하면서 가장 막히는 부분은?"),TR("공부하다 지칠 때 나를 일으키는 건?"),TR("오늘 공부한 것 중 남에게 설명할 수 있는 것은?"),TR("1년 안에 배우고 싶은 새로운 것은?"),TR("나에게 공부란 어떤 의미야?"),TR("완벽한 하루 공부 계획을 세운다면?"),TR("지금 내 목표까지 얼마나 왔다고 생각해?")]],[TR("사람"),[TR("요즘 가장 자주 연락하는 사람은?"),TR("고맙다고 말하지 못한 사람이 있다면?"),TR("가족에게 하고 싶은 말은?"),TR("가장 오래된 친구와의 추억은?"),TR("닮고 싶은 친구가 있다면? 어떤 점이?"),TR("요즘 보고 싶은 사람은?"),TR("누군가에게 들은 최고의 칭찬은?"),TR("친구에게 해 주고 싶은 응원 한마디는?"),TR("나를 가장 잘 이해해 주는 사람은?"),TR("최근에 누군가를 도와준 적 있어?")]],[TR("상상"),[TR("하루 동안 투명인간이 된다면 뭐 할 거야?"),TR("복권 1등에 당첨되면 제일 먼저 뭐 할래?"),TR("하나의 초능력을 가질 수 있다면?"),TR("과거의 나에게 편지를 쓴다면?"),TR("미래의 나에게 묻고 싶은 것은?"),TR("하루를 아무 제약 없이 보낼 수 있다면?"),TR("무인도에 세 가지만 가져갈 수 있다면?"),TR("어떤 시대에 살아 보고 싶어?"),TR("동물과 대화할 수 있다면 누구랑 무슨 얘기를 할래?"),TR("내 인생이 영화라면 제목은?"),TR("지금 당장 어디든 갈 수 있다면?"),TR("나만의 가게를 연다면 무엇을 팔까?"),TR("내일 세상이 끝난다면 오늘 뭘 할래?")]],[TR("마음과 감사"),[TR("오늘 감사한 것 세 가지는?"),TR("요즘 마음을 가장 무겁게 하는 건?"),TR("요즘 나를 위로해 주는 건?"),TR("최근에 울컥했던 순간은?"),TR("요즘 가장 감사한 사람은?"),TR("지금 내 기분을 색깔로 표현한다면?"),TR("나에게 주고 싶은 상이 있다면?"),TR("요즘 걱정을 하나 내려놓는다면?"),TR("오늘 나에게 '수고했어'라고 말해 줄 이유는?"),TR("요즘 가장 큰 행복은?"),TR("행복은 뭐라고 생각해?"),TR("내일 기대되는 일은?")]]];
+/* Q&A 일기: 날마다 질문 하나를 골라 주고, 다른 질문·직접 고르기·자유 주제로 바꿀 수 있어요. 고른 질문은 일기와 같이 저장돼요 (q: 질문, ''면 자유 주제) */
+const JQ_ALL=[].concat(...JQ_CATS.map(c=>c[1])), jPickQ={}, jSkipQ={};
+function jUsedQ(){const u=new Set(); for(const dn in S.docs) if(dn.indexOf('diary-')===0){const it=jEntry(dn.slice(6)); if(it&&it.q) u.add(it.q)} return u}
+function jDefaultQ(k,skip){const u=jUsedQ(), left=JQ_ALL.filter(q=>!u.has(q)), pool=left.length?left:JQ_ALL.slice(), r=qRng('jq'+k);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]} return pool[(skip||0)%pool.length]}
+function jCurQ(k){const en=jEntry(k); if(en&&en.q!=null) return en.q; if(en&&String(en.text||'').trim()) return ''; // 예전 일기는 자유 주제
+  return jPickQ[k]!=null?jPickQ[k]:jDefaultQ(k,jSkipQ[k])}
+function jSetQ(k,q){jFlush(); jPickQ[k]=q; if(jEntry(k)) jSave(k,{q}); renderDiary(true)}
+function jNextQ(k){const cur=jCurQ(k); let n=(jSkipQ[k]||0), q; for(let i=0;i<5;i++){n++; q=jDefaultQ(k,n); if(q!==cur) break} jSkipQ[k]=n; jSetQ(k,q)}
+function jQDlg(k){const cur=jCurQ(k), u=jUsedQ();
+  openDlg('📋 '+TR('질문 고르기'),h('div',{class:'jqpick'},h('button',{class:'jqfree'+(cur===''?' on':''),onclick:()=>{closeDlg(); jSetQ(k,'')}},'✏️ '+TR('자유 주제 (질문 없이 쓰기)')),
+    ...JQ_CATS.map(([t,qs])=>h('div',null,h('h3',null,t),...qs.map(q=>h('button',{class:q===cur?'on':'',onclick:()=>{closeDlg(); jSetQ(k,q)}},q,u.has(q)&&q!==cur?h('span',{class:'small muted'},' · '+TR('써 본 질문')):null))))),
+    [h('button',{onclick:closeDlg},TR('닫기'))],true)}
+function jQCard(k,all){const q=jCurQ(k), isT=k===today(), prev=q?all.filter(it=>it.q===q&&it.id!==k):[];
+  return h('div',{class:'jq'},h('div',{class:'small muted'},q?(isT?TR('오늘의 질문'):TR('이날의 질문')):TR('자유 주제')),
+    h('p',{class:'jqq'},q?'Q. '+q:TR('질문 없이 마음대로 적어요.')),
+    h('div',{class:'row'},h('button',{class:'quiet',onclick:()=>jNextQ(k)},'🔄 '+TR('다른 질문')),h('button',{class:'quiet',onclick:()=>jQDlg(k)},'📋 '+TR('질문 고르기')),
+      q?h('button',{class:'quiet',onclick:()=>jSetQ(k,'')},'✏️ '+TR('자유 주제')):null),
+    prev.length?h('div',{class:'jqprev'},h('div',{class:'small muted'},TR('예전에 이 질문에 쓴 답')),...prev.slice(0,5).map(it=>h('button',{class:'quiet',onclick:()=>{jFlush(); jDate=it.id; renderDiary(true); window.scrollTo(0,0)}},h('b',{class:'num'},it.id.replace(/-/g,'.')),' ',String(it.text||'').trim().split('\n')[0].slice(0,80)))):null)}
 function renderDiary(force){
   if(!force&&document.activeElement&&document.activeElement.id==='j-text') return;
   const [y,m,d]=parts(jDate), en=jEntry(jDate), go=k=>{jFlush(); jDate=k; renderDiary(true)};
-  const ta=h('textarea',{id:'j-text',maxlength:20000,placeholder:TR('오늘 하루를 적어 보세요.'),'aria-label':TR('일기')}); ta.value=en?en.text:'';
+  const ta=h('textarea',{id:'j-text',maxlength:20000,placeholder:jCurQ(jDate)?TR('질문에 대한 내 답을 적어 보세요.'):TR('오늘 하루를 적어 보세요.'),'aria-label':TR('일기')}); ta.value=en?en.text:'';
   ta.addEventListener('input',()=>{clearTimeout(jT); jT=setTimeout(()=>{jT=null; jSave(jDate,{text:ta.value})},900)});
   ta.addEventListener('blur',jFlush);
   const fFile=h('input',{type:'file',accept:'image/*',multiple:true,hidden:true,onchange:e=>{const fs=Array.from(e.target.files||[]); e.target.value=''; jAddPhotos(fs)}});
@@ -2563,7 +2584,7 @@ function renderDiary(force){
         h('button',{class:'quiet','aria-label':TR('다음 날'),onclick:()=>go(addDays(jDate,1))},'▶'),h('input',{type:'date',value:jDate,'aria-label':TR('날짜 고르기'),onchange:e=>{if(e.target.value) go(e.target.value)}})),
       h('button',{class:'quiet fav','aria-pressed':String(!!(en&&en.fav)),onclick:()=>{jFlush(); const cur=jEntry(jDate); jSave(jDate,{fav:!(cur&&cur.fav)}); renderDiary(true)}},en&&en.fav?TR('★ 즐겨찾기'):TR('☆ 즐겨찾기')),
       h('span',{class:'chips sp'},tot?h('span',{class:'chip'},(gc()?catName(gc()):TR('기록'))+' '+fmtDur(tot)):null,ts.length?h('span',{class:'chip'},TR('할 일 ')+ts.filter(t=>t.done).length+'/'+ts.length):null)),
-    h('section',{class:'card'},ta,
+    h('section',{class:'card'},jQCard(jDate,all),ta,
       en&&en.photos.length?h('div',{class:'photos'},en.photos.map(id=>{const b=h('button',{'aria-label':TR('사진 크게 보기'),onclick:()=>photoDlg(jDate,id)}); const img=h('img',{alt:''});
         img.addEventListener('error',()=>b.replaceChildren(isLocal(id)?TR('다른 기기에 있는 사진'):TR('불러올 수 없음'))); b.append(img); setSrc(img,id); return b})):null,
       h('div',{class:'row',style:'margin-top:.8rem'},h('button',{disabled:jBusy,onclick:()=>fFile.click()},jBusy?TR('올리는 중'):TR('사진 추가')),fFile,
@@ -2571,7 +2592,7 @@ function renderDiary(force){
     (()=>{const shown=jFav?all.filter(it=>it.fav):all;
       return h('section',{class:'card'},h('div',{class:'row'},h('h2',null,TR('지난 일기')),h('div',{class:'seg sp'},h('button',{'aria-pressed':String(!jFav),onclick:()=>{jFlush(); jFav=false; renderDiary(true)}},TR('전체')),h('button',{'aria-pressed':String(jFav),onclick:()=>{jFlush(); jFav=true; renderDiary(true)}},TR('즐겨찾기만')))),
         shown.length?h('div',{class:'jlist',style:'margin-top:.4rem'},shown.slice(0,60).map(it=>h('button',{onclick:()=>{go(it.id); window.scrollTo(0,0)}},h('b',{class:'num'},parts(it.id)[1]+'/'+parts(it.id)[2]),
-          h('span',{style:'flex:1'},it.text.trim().split('\n')[0]||(it.photos.length?TR('사진만 있는 날'):TR('내용 없음'))),it.fav?h('span',{style:'flex:none;color:#C98A00','aria-label':TR('즐겨찾기')},'★'):null,it.photos.length?h('span',{class:'small muted',style:'flex:none'},TR('사진 ')+it.photos.length):null))):h('p',{class:'empty art'},jFav?TR('즐겨찾기한 날이 없어요. 날짜 옆의 ☆ 즐겨찾기를 눌러 보세요.'):TR('아직 쓴 일기가 없어요. 위 칸에 적으면 자동으로 저장되고 여기에 날짜별로 쌓여요.')))})());
+          h('span',{style:'flex:1'},it.q?h('span',{class:'small muted'},'Q. '+it.q+' · '):null,it.text.trim().split('\n')[0]||(it.photos.length?TR('사진만 있는 날'):TR('내용 없음'))),it.fav?h('span',{style:'flex:none;color:#C98A00','aria-label':TR('즐겨찾기')},'★'):null,it.photos.length?h('span',{class:'small muted',style:'flex:none'},TR('사진 ')+it.photos.length):null))):h('p',{class:'empty art'},jFav?TR('즐겨찾기한 날이 없어요. 날짜 옆의 ☆ 즐겨찾기를 눌러 보세요.'):TR('아직 쓴 일기가 없어요. 위 칸에 적으면 자동으로 저장되고 여기에 날짜별로 쌓여요.')))})());
 }
 
 /* ---------- 설정 ---------- */
@@ -8612,7 +8633,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v274'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v275'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
@@ -8846,7 +8867,7 @@ function gcSnap(){ // 연결하기 30일 전부터 1년 뒤까지
   allOf('tasks-').forEach(t=>{if(!t.date||t.date<from||t.date>to) return;
     add({k:'t'+t.id,t:(t.done?'✅ ':'☐ ')+(t.title||''),d:t.date,d2:t.date,s:null,e:null,loc:'',ds:TR('할 일')+(t.due&&t.due!==t.date?' · '+TR('마감')+' '+t.due+(t.dueT!=null?' '+hm(t.dueT):''):'')})});
   for(const dn in S.docs) if(dn.indexOf('diary-')===0){const k=dn.slice(6), it=jEntry(k), tx=it?String(it.text||'').trim():''; /* 일기: 날마다 하루 종일 일정 하나 */
-    if(tx&&k>=from&&k<=to) add({k:'j'+k,t:'📔 '+TR('일기'),d:k,d2:k,s:null,e:null,loc:'',ds:TR('일기')+'\n'+tx})}
+    if(tx&&k>=from&&k<=to) add({k:'j'+k,t:'📔 '+TR('일기'),d:k,d2:k,s:null,e:null,loc:'',ds:TR('일기')+'\n'+(it.q?'Q. '+it.q+'\n':'')+tx})}
   const ex={}, chg=[]; // 시간표에서 쉬는 날과 시간을 바꾼 날
   for(let k=from;k<=to;k=addDays(k,1)) schedDay(k,true).forEach(o=>{if(o.skipped||o.changed) (ex[o.id]||(ex[o.id]=[])).push(k); if(o.changed) chg.push([o,k])});
   items('schedule').forEach(e=>{if(e.day==null||e.s==null||e.e==null) return; let d0=e.from&&e.from>from?e.from:from; if(e.to&&e.to<d0) return; while(wdOf(d0)!==e.day) d0=addDays(d0,1); if(e.to&&d0>e.to) return;
