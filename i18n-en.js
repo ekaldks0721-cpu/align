@@ -8494,4 +8494,5 @@ window.I18N_EN={
 "취향": "Tastes",
 "깊은 생각": "Big questions",
 "일상": "Everyday life",
+"이번 주 미션 보기": "See weekly missions",
 };

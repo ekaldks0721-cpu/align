@@ -652,6 +652,7 @@ dialog h3{margin:.9rem 0 .4rem}
 .celeb.out{opacity:0;transition:opacity .2s steps(2)}
 @media (prefers-reduced-motion:no-preference){.celeb{animation:pop .3s steps(3)}}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}100%{transform:translate(-50%,-50%) scale(1)}}
+.qlist{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem}.qlist li{display:flex;align-items:center;gap:.5rem}.qlist .qck{flex:none;width:1.25rem;height:1.25rem;border:2px solid var(--rule2);border-radius:6px;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff}.qlist li.done .qck{background:var(--accent);border-color:var(--accent)}.qlist li.done .qtx{text-decoration:line-through;color:var(--ink2)}.qlist .qtx{flex:1;min-width:0}.qlist .qcoin{flex:none}
 .jq{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--surface);border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem}.jq .jqq{margin:.2rem 0 .3rem;font-weight:700;font-size:1.05rem}.jq .row{gap:.3rem;flex-wrap:wrap}.jqprev{margin-top:.5rem;display:grid;gap:.15rem}.jqprev button{text-align:left;justify-content:flex-start;white-space:normal}.jqpick{display:grid;gap:.25rem}.jqpick summary{margin:.5rem 0 .2rem;font-weight:700;cursor:pointer;padding:.35rem .2rem}.jqpick details>button{margin:.12rem 0}.jqpick button{display:block;width:100%;box-sizing:border-box;text-align:left;white-space:normal}.jqpick button.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
 .pxtabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:.7rem}
 .pxui .pxtabs button{flex:1 1 auto;min-height:38px;padding:.2em .6em;font-size:14px}
@@ -948,6 +949,11 @@ input.selbox{accent-color:var(--accent)}
       </section>
     </div>
     <div class="tcol" id="col-r">
+    <section class="card" data-card="quest">
+      <div class="row"><h2>오늘의 미션</h2><span class="small muted sp" id="q-sum"></span></div>
+      <ul class="qlist" id="q-list"></ul>
+      <div class="row" id="q-foot" style="margin-top:.5rem"></div>
+    </section>
     <section class="card" data-card="table">
       <div class="row"><h2>타임테이블</h2><span class="sp num" id="tt-total"></span></div>
       <div id="tt-goals"></div>
@@ -2007,12 +2013,12 @@ function renderEvents(){ // 오늘 탭의 일정 카드: 캘린더 일정과 시
   const li=dayItems(viewDate,true); $('#e-list').replaceChildren(...(li.length?li:[h('li',{class:'empty'},TR('이 날에는 일정이 없어요. 캘린더 일정과 시간표의 고정 일정이 여기에 모여요.'))]));
 }
 /* 오늘 탭 배치: 카드의 순서, 왼쪽·오른쪽 줄, 숨김, 줄 너비를 사용자가 정함 */
-const CARDS={timer:TR('타이머'),events:TR('일정'),tasks:TR('할 일'),table:TR('타임테이블'),memo:TR('메모')};
+const CARDS={timer:TR('타이머'),events:TR('일정'),tasks:TR('할 일'),quest:TR('오늘의 미션'),table:TR('타임테이블'),memo:TR('메모')};
 const cardEl=id=>document.querySelector('#v-today [data-card="'+id+'"]');
 function getLayout(){ // 저장된 배치를 읽되 카드가 빠지거나 겹치지 않게 정리 (새 카드가 생기면 왼쪽 줄 끝에 붙임)
   const v=S.settings.v.todayLayout, seen=new Set(), pick=a=>(Array.isArray(a)?a:[]).filter(id=>CARDS[id]&&!seen.has(id)&&seen.add(id));
-  if(!v) return {l:['timer','events','tasks'],r:['table','memo'],hide:[],w:'e'};
-  const L={l:pick(v.l),r:pick(v.r),hide:pick(v.hide),w:['l','e','r'].indexOf(v.w)>=0?v.w:'e'}; Object.keys(CARDS).forEach(id=>{if(!seen.has(id)) L.l.push(id)}); return L;
+  if(!v) return {l:['timer','events','tasks'],r:['quest','table','memo'],hide:[],w:'e'};
+  const L={l:pick(v.l),r:pick(v.r),hide:pick(v.hide),w:['l','e','r'].indexOf(v.w)>=0?v.w:'e'}; Object.keys(CARDS).forEach(id=>{if(!seen.has(id)){if(id==='quest') (L.r.length?L.r:L.l).unshift(id); else L.l.push(id)}}); return L;
 }
 let editing=false, laySig='';
 function applyLayout(force){ // 배치가 바뀌었을 때만 카드를 옮김 (쓰고 있는 입력칸의 초점을 잃지 않게)
@@ -2050,8 +2056,15 @@ function paintEdit(){
     h('div',{class:'row'},h('span',{class:'small muted'},TR('줄 너비')),h('div',{class:'seg'},[['l',TR('왼쪽 넓게')],['e',TR('같게')],['r',TR('오른쪽 넓게')]].map(o=>h('button',{'aria-pressed':String(L.w===o[0]),onclick:()=>change(N=>{N.w=o[0]})},o[1]))),
       L.hide.length?h('span',{class:'row',style:'margin-left:auto'},h('span',{class:'small muted'},TR('숨긴 카드')),L.hide.map(id=>h('button',{class:'chip',onclick:()=>change(N=>{N.hide.splice(N.hide.indexOf(id),1); N.l.push(id)})},'+ '+CARDS[id]))):null));
 }
+function paintQuestCard(){ // 오늘 탭의 '오늘의 미션' 카드 (보는 날짜와 상관없이 오늘 미션)
+  const ul=$('#q-list'); if(!ul) return; const k=today(), list=questsDay(k), n=list.filter(q=>q[2]>=q[3]).length, all=findDoc('coins-','qa:'+k);
+  $('#q-sum').textContent=n+' / '+list.length+(viewDate!==k?' · '+TR('오늘'):'');
+  ul.replaceChildren(...list.map(q=>{const ok=q[2]>=q[3], v=Math.min(q[2],q[3]); return h('li',{class:ok?'done':''},h('span',{class:'qck','aria-hidden':'true'},ok?'✓':''),
+    h('span',{class:'qtx'},q[1],!ok&&q[3]>1?h('span',{class:'small muted'},' · '+(q[5]?fmtDur(v*60)+' / '+fmtDur(q[3]*60):v+' / '+q[3])):null),h('span',{class:'small num qcoin'},'+'+q[4]+' 🪙'))}));
+  $('#q-foot').replaceChildren(h('span',{class:'small muted'},all?'🎉 '+TR('오늘의 미션 모두 완료')+' +'+Q_ALL_DAY+' 🪙':TR('모두 끝내면 보너스')+' +'+Q_ALL_DAY+' 🪙'),
+    h('button',{class:'quiet sp',onclick:()=>{petTab='quest'; goTo('pet')}},TR('이번 주 미션 보기')))}
 function renderToday(){
-  applyLayout(); if(editing) paintEdit();
+  applyLayout(); if(editing) paintEdit(); try{paintQuestCard()}catch(e){}
   ensureRepeats(today());
   const [y,m,d]=parts(viewDate);
   $('#d-date').textContent=dayTitle(viewDate)+(y!==new Date().getFullYear()?' ('+y+')':'');
@@ -6231,6 +6244,7 @@ function checkQuests(quiet){
     if(list.every(q=>q[2]>=q[3])){const n=award(allId,allAmt,allName); if(n) got.push([allName,n])}};
   run(questsDay(k),k,'qa:'+k,Q_ALL_DAY,TR('오늘의 미션 모두 완료')); run(questsWeek(w),'w'+w,'qw:'+w,Q_ALL_WEEK,TR('이번 주 미션 모두 완료'));
   if(!quiet) got.forEach(g=>celebrate('📜 '+g[0],TR('미션 완료')+' · +'+g[1]+' 🪙',true));
+  if(got.length) try{paintQuestCard()}catch(e){}
   return got.length;
 }
 function levelBonus(){ // 레벨마다 한 번씩: Lv × 20코인 (받은 코인으로 또 오르면 그 레벨도 받아요)
@@ -8633,7 +8647,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v276'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v277'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
