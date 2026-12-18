@@ -2016,11 +2016,12 @@ function dcDraw(k,o){
   const txt=(t,x,y,font,col,al)=>{ctx.font=font; ctx.fillStyle=col||ink; ctx.textAlign=al||'left'; ctx.fillText(t,x,y); ctx.textAlign='left'};
   const fit=(t,maxW)=>{t=String(t); if(ctx.measureText(t).width<=maxW) return t; while(t.length>1&&ctx.measureText(t+'…').width>maxW) t=t.slice(0,-1); return t.length>1?t+'…':''};
   const head=(t,y)=>{txt(t,P,y,'bold 30px '+F,ink); ctx.fillStyle=ink; ctx.fillRect(P,y+12,W-2*P,3); return y+40};
+  const xc=o.xc||[], inc=c=>!xc.includes(c), tot=xc.length?Object.keys(D.byCat).filter(inc).reduce((a,c)=>a+D.byCat[c],0):D.total; // 고른 카테고리만 공부한 시간에
   let y=P+44;
   txt(dayTitle(k)+(k.slice(0,4)!==String(new Date().getFullYear())?' ('+k.slice(0,4)+')':''),P,y,'bold 42px '+F); txt('Align',W-P,y,'bold 26px '+F,mute,'right');
-  y+=66; txt(TR('공부한 시간'),P,y,'26px '+F,mute); y+=78; txt(fmtDur(D.total),P,y,'bold 76px '+F,ink);
+  y+=66; txt(TR('공부한 시간')+(xc.length?' · '+Object.keys(D.byCat).filter(c=>inc(c)&&D.byCat[c]>=60).map(catName).join(', '):''),P,y,'26px '+F,mute); y+=78; txt(fmtDur(tot),P,y,'bold 76px '+F,ink);
   const g=goalOf('')&&goalOf('').d?goalOf('').d*60:0;
-  if(g){const r=Math.min(1,D.total/g), bx=P+ctx.measureText(fmtDur(D.total)).width+40, bw=W-P-bx; if(bw>160){txt(TR('목표 ')+fmtDur(g)+' · '+Math.round(D.total/g*100)+'%',bx,y-44,'22px '+F,mute);
+  if(g){const r=Math.min(1,tot/g), bx=P+ctx.measureText(fmtDur(tot)).width+40, bw=W-P-bx; if(bw>160){txt(TR('목표 ')+fmtDur(g)+' · '+Math.round(tot/g*100)+'%',bx,y-44,'22px '+F,mute);
     ctx.fillStyle='#EADFC8'; ctx.fillRect(bx,y-30,bw,22); ctx.fillStyle=r>=1?'#58B058':'#F8C838'; ctx.fillRect(bx,y-30,bw*r,22); ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.strokeRect(bx,y-30,bw,22)}}
   y+=64;
   // 두 칸: 왼쪽 타임테이블, 오른쪽 과목별 시간 · 할 일
@@ -2047,7 +2048,7 @@ function dcDraw(k,o){
   ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.strokeRect(TX,ttop+12,TW,(hi-lo)*RH-4);
   ly+=(hi-lo)*RH;
   // 오른쪽: 과목별 시간
-  let ry=top0; const ids=Object.keys(D.bySub).filter(id=>D.bySub[id]>=60).sort((a,b)=>D.bySub[b]-D.bySub[a]);
+  let ry=top0; const ids=Object.keys(D.bySub).filter(id=>D.bySub[id]>=60&&inc(catOf(id))).sort((a,b)=>D.bySub[b]-D.bySub[a]);
   if(ids.length){ry=head2(TR('과목별 시간'),RX,RW,ry)+4; ids.slice(0,8).forEach(id=>{ry+=38; ctx.fillStyle=dcCol(sub(id).color); ctx.fillRect(RX,ry-19,20,20);
     ctx.font='bold 22px '+F; const tm=fmtDur(D.bySub[id]), tw=ctx.measureText(tm).width; txt(tm,RX+RW,ry,'bold 22px '+F,ink,'right'); ctx.font='22px '+F; ctx.fillStyle=ink; ctx.fillText(fit(sub(id).name||TR('기타'),RW-tw-48),RX+30,ry)});
     if(ids.length>8){ry+=32; txt(TR('외 {n}개').replace('{n}',ids.length-8),RX+30,ry,'20px '+F,mute)} ry+=70}
@@ -2083,7 +2084,12 @@ async function dayCardDlg(k){
   const o=dcOpt(), box=h('div',{class:'dcprev'}); let cv=null;
   const paint=()=>{cv=dcDraw(k,o); cv.className='dccv'; box.replaceChildren(cv)};
   const seg=(key,opts)=>h('div',{class:'seg wrap'},opts.map(([v,l])=>h('button',{'aria-pressed':String(o[key]===v),onclick:e=>{o[key]=v; dcSetOpt(o); [...e.target.parentNode.children].forEach(b=>b.setAttribute('aria-pressed',String(b===e.target))); paint()}},l)));
+  const D=getAgg()[k]||{byCat:{}}, cl=cats().filter(c=>!c.arch||D.byCat[c.id]); o.xc=(o.xc||[]).filter(id=>cl.some(c=>c.id===id));
+  const catSeg=h('div',{class:'seg wrap'},cl.map(c=>h('button',{'aria-pressed':String(!o.xc.includes(c.id)),onclick:e=>{const on=!o.xc.includes(c.id);
+    if(on&&o.xc.length>=cl.length-1){toast(TR('카테고리를 하나 이상 골라 주세요')); return}
+    o.xc=on?o.xc.concat(c.id):o.xc.filter(x=>x!==c.id); dcSetOpt(o); e.target.setAttribute('aria-pressed',String(!on)); paint()}},c.name)));
   openDlg('🖼 '+TR('하루 공부 카드'),h('div',{class:'dcwrap'},box,h('div',{class:'form dcopts'},
+      cl.length>1?h('label',null,TR('공부한 시간에 넣을 카테고리'),catSeg):null,
       h('label',null,TR('타임테이블 글씨'),seg('labels',[[1,TR('보이기')],[0,TR('숨기기')]])),
       h('label',null,TR('할 일'),seg('tasks',[['show',TR('내용까지')],['count',TR('개수만')],['hide',TR('숨기기')]])),
       h('label',null,TR('시간 범위'),seg('range',[['study',TR('기록 있는 시간만')],['all',TR('하루 전체')]])))),
@@ -8736,7 +8742,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v280'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v281'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;

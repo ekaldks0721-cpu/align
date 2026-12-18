@@ -8511,4 +8511,5 @@ window.I18N_EN={
 "이미지로 만들기": "Make image",
 "이미지로 저장": "Save image",
 "과목별 시간": "Time by subject",
+"공부한 시간에 넣을 카테고리": "Categories counted in study time",
 };
