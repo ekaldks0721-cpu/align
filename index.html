@@ -729,7 +729,7 @@ body.kb #buddy{display:none!important}
 .timer .palopen{min-height:0;padding:.2rem .6rem;font-size:.85rem}
 .polgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem} .pol{background:#fff;padding:.5rem .5rem .6rem;box-shadow:0 2px 8px rgba(0,0,0,.15);transform:rotate(-1deg);display:flex;flex-direction:column;gap:.2rem} .pol:nth-child(even){transform:rotate(1.2deg)}
 .polpic{position:relative;display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1;background:linear-gradient(#BFE3F8,#E8F4FC 60%,#9AD08A 60%)} .polpic.k-late,.polpic.k-word{background:linear-gradient(#1E2550,#3A4A8A 60%,#4A5A78 60%)} .polpic.k-exam{background:linear-gradient(#F8D8A0,#FCEBD0 60%,#C89868 60%)} .polpic.k-goal,.polpic.k-h100{background:linear-gradient(#FCE8F0,#FFF6E0 60%,#F0C8A0 60%)}
-.polpic .polme{margin-right:-.4rem} .polic{position:absolute;top:.3rem;right:.4rem;font-size:1.2rem} .pol b{font-size:.82rem;line-height:1.3} .pol small{color:#8A8070}
+.polpic .polme{margin-right:-.4rem} .polic{position:absolute;top:.3rem;right:.4rem;font-size:1.2rem} .pol b{font-size:.82rem;line-height:1.3;color:#2A2620} .pol small{color:#8A8070}
 .meouts{display:flex;gap:.35rem;overflow-x:auto;padding:.2rem .1rem .4rem} .meout{flex:none;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.3rem .35rem;min-width:72px;min-height:0;position:relative} .meout.on{outline:3px solid var(--accent);outline-offset:-1px} .meout small{font-size:.72rem;white-space:nowrap} .meout i{font-style:normal;font-size:.68rem;color:var(--accent)}
 .mebuy{font-size:.72rem;font-weight:700;padding:.05rem .4rem;border-radius:99px;background:#FFF2C8;color:#7A5410;cursor:pointer}
 .phwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem;align-items:start} .phprev{position:sticky;top:0} .phcv{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);image-rendering:pixelated}
@@ -8647,7 +8647,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v277'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v278'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
