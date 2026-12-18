@@ -653,6 +653,7 @@ dialog h3{margin:.9rem 0 .4rem}
 @media (prefers-reduced-motion:no-preference){.celeb{animation:pop .3s steps(3)}}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.6)}100%{transform:translate(-50%,-50%) scale(1)}}
 .qlist{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem}.qlist li{display:flex;align-items:center;gap:.5rem}.qlist .qck{flex:none;width:1.25rem;height:1.25rem;border:2px solid var(--rule2);border-radius:6px;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff}.qlist li.done .qck{background:var(--accent);border-color:var(--accent)}.qlist li.done .qtx{text-decoration:line-through;color:var(--ink2)}.qlist .qtx{flex:1;min-width:0}.qlist .qcoin{flex:none}
+.dcwrap{display:grid;gap:1rem;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}@media (max-width:720px){.dcwrap{grid-template-columns:1fr}}.dcprev{max-height:62vh;overflow:auto;border-radius:10px;border:1px solid var(--rule)}.dccv{display:block;width:100%;height:auto}#tt-img{margin-left:.4rem}
 .jq{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--surface);border-radius:10px;padding:.6rem .8rem;margin-bottom:.7rem}.jq .jqq{margin:.2rem 0 .3rem;font-weight:700;font-size:1.05rem}.jq .row{gap:.3rem;flex-wrap:wrap}.jqprev{margin-top:.5rem;display:grid;gap:.15rem}.jqprev button{text-align:left;justify-content:flex-start;white-space:normal}.jqpick{display:grid;gap:.25rem}.jqpick summary{margin:.5rem 0 .2rem;font-weight:700;cursor:pointer;padding:.35rem .2rem}.jqpick details>button{margin:.12rem 0}.jqpick button{display:block;width:100%;box-sizing:border-box;text-align:left;white-space:normal}.jqpick button.on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent);font-weight:700}
 .pxtabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:.7rem}
 .pxui .pxtabs button{flex:1 1 auto;min-height:38px;padding:.2em .6em;font-size:14px}
@@ -955,7 +956,7 @@ input.selbox{accent-color:var(--accent)}
       <div class="row" id="q-foot" style="margin-top:.5rem"></div>
     </section>
     <section class="card" data-card="table">
-      <div class="row"><h2>타임테이블</h2><span class="sp num" id="tt-total"></span></div>
+      <div class="row"><h2>타임테이블</h2><span class="sp num" id="tt-total"></span><button class="quiet" id="tt-img" type="button">🖼 이미지로 만들기</button></div>
       <div id="tt-goals"></div>
       <div class="chips" id="tt-cats" style="margin-top:.6rem"></div>
       <p class="small muted" style="margin:.5rem 0 .6rem">한 칸은 10분. 빈 칸을 누르거나 끌어서(폰에서는 꾹 누른 채 끌어서) 기록·할 일 배정·일정을 추가해요. 색 띠는 한 기록, 점선 칸은 시간을 배정한 할 일, 옅게 칠한 넓은 띠는 시간표의 고정 일정이에요. 고정 일정 이름을 누르면 그 날만 시간을 바꾸거나 쉴 수 있어요.</p>
@@ -1982,6 +1983,7 @@ function renderTable(){
   $('#tt-cats').replaceChildren(...cats().filter(c=>D.byCat[c.id]).map(c=>h('span',{class:'chip'},c.name+' '+fmtDur(D.byCat[c.id]))));
   $('#tt-legend').replaceChildren(...ids.map(id=>h('span',null,h('i',{class:'dot',style:'background:'+sub(id).color}),sub(id).name+' '+fmtDur(D.bySub[id]))));
 }
+$('#tt-img').onclick=()=>dayCardDlg(viewDate);
 (function(){ // 빈 칸 누르기·끌기로 기록 추가
   const tt=$('#tt'); let anchor=null, cur=null, upAt=0;
   const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y); return el&&el.classList.contains('cell')&&tt.contains(el)?+el.dataset.m:null};
@@ -2000,6 +2002,85 @@ function renderTable(){
     tt.querySelectorAll('.sel').forEach(c=>c.classList.remove('sel')); open(lo,single?lo+30:hi+10)});
   tt.addEventListener('click',e=>{if(Date.now()-upAt<500||!e.target.classList.contains('cell')) return; const m=+e.target.dataset.m; open(m,m+30)});
 })();
+/* 하루 공부 카드: 공부 시간·타임테이블·할 일·같이 공부한 동물을 한 장의 그림으로 */
+const DC_DEF={labels:1,tasks:'show',range:'study'};
+function dcOpt(){try{return Object.assign({},DC_DEF,JSON.parse(localStorage.getItem('align.dayCard')||'{}'))}catch(e){return Object.assign({},DC_DEF)}}
+function dcSetOpt(o){try{localStorage.setItem('align.dayCard',JSON.stringify(o))}catch(e){}}
+const dcCol=c=>typeof c==='string'&&/^(#|rgb|hsl)/.test(c)?c:'#4878E8';
+function dcPets(k){const by={}; allOf('log-').forEach(s=>{if(!s.pet||!s.segs.length||dayKey(s.segs[0][0]*1e3)!==k) return; const o=by[s.pet]||(by[s.pet]={sec:0,wear:null}); o.sec+=sessDur(s); if(s.pw) o.wear=s.pw});
+  return Object.keys(by).map(id=>{const p=pets().find(q=>q.id===id); return p?{p,sec:by[id].sec,wear:by[id].wear||p.wear||{}}:null}).filter(Boolean).sort((a,b)=>b.sec-a.sec)}
+function dcDraw(k,o){
+  const W=1080, P=56, F='Galmuri11, sans-serif', ink='#283048', mute='#7A7468', D=getAgg()[k]||{total:0,bySub:{},byCat:{},segs:[]}, ds=cfg('dayStart');
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=5200; const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false; ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#FFF8E8'; ctx.fillRect(0,0,W,cv.height);
+  const txt=(t,x,y,font,col,al)=>{ctx.font=font; ctx.fillStyle=col||ink; ctx.textAlign=al||'left'; ctx.fillText(t,x,y); ctx.textAlign='left'};
+  const fit=(t,maxW)=>{t=String(t); if(ctx.measureText(t).width<=maxW) return t; while(t.length>1&&ctx.measureText(t+'…').width>maxW) t=t.slice(0,-1); return t.length>1?t+'…':''};
+  const head=(t,y)=>{txt(t,P,y,'bold 30px '+F,ink); ctx.fillStyle=ink; ctx.fillRect(P,y+12,W-2*P,3); return y+40};
+  let y=P+44;
+  txt(dayTitle(k)+(k.slice(0,4)!==String(new Date().getFullYear())?' ('+k.slice(0,4)+')':''),P,y,'bold 42px '+F); txt('Align',W-P,y,'bold 26px '+F,mute,'right');
+  y+=66; txt(TR('공부한 시간'),P,y,'26px '+F,mute); y+=78; txt(fmtDur(D.total),P,y,'bold 76px '+F,ink);
+  const g=goalOf('')&&goalOf('').d?goalOf('').d*60:0;
+  if(g){const r=Math.min(1,D.total/g), bx=P+ctx.measureText(fmtDur(D.total)).width+40, bw=W-P-bx; if(bw>160){txt(TR('목표 ')+fmtDur(g)+' · '+Math.round(D.total/g*100)+'%',bx,y-44,'22px '+F,mute);
+    ctx.fillStyle='#EADFC8'; ctx.fillRect(bx,y-30,bw,22); ctx.fillStyle=r>=1?'#58B058':'#F8C838'; ctx.fillRect(bx,y-30,bw*r,22); ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.strokeRect(bx,y-30,bw,22)}}
+  y+=30;
+  const ids=Object.keys(D.bySub).filter(id=>D.bySub[id]>=60).sort((a,b)=>D.bySub[b]-D.bySub[a]);
+  if(ids.length){const cw=(W-2*P)/2; ids.forEach((id,i)=>{const cx=P+(i%2)*cw, cy=y+Math.floor(i/2)*42+28; ctx.fillStyle=dcCol(sub(id).color); ctx.fillRect(cx,cy-20,22,22);
+    ctx.font='24px '+F; ctx.fillStyle=ink; ctx.fillText(fit(sub(id).name||TR('기타'),cw-200),cx+34,cy); txt(fmtDur(D.bySub[id]),cx+cw-24,cy,'bold 24px '+F,ink,'right')}); y+=Math.ceil(ids.length/2)*42+18}
+  // 타임테이블
+  y+=30; y=head(TR('타임테이블'),y)+10;
+  const fx=fixedFor(k), cl=calFor(k), sg=D.segs; let lo=24, hi=0; const span=(a,b)=>{if(b<=a) return; lo=Math.min(lo,Math.floor(a/60)); hi=Math.max(hi,Math.ceil(b/60))};
+  sg.forEach(q=>span(q.a,q.b)); if(o.range==='all'||!sg.length){lo=0; hi=24} else{fx.forEach(f=>{if(f.b>lo*60&&f.a<hi*60) span(f.a,f.b)}); cl.forEach(f=>{if(f.b>lo*60&&f.a<hi*60) span(f.a,f.b)}); if(hi-lo<4){hi=Math.min(24,lo+4); lo=Math.max(0,hi-4)}}
+  lo=Math.max(0,lo); hi=Math.min(24,hi);
+  const LW=56, TX=P+LW, TW=W-P-TX, RH=o.range==='all'?34:46, top=y;
+  txt('',0,0,'18px '+F); [0,10,20,30,40,50].forEach(m=>txt(String(m||''),TX+TW*m/60,y+4,'16px '+F,mute,'center')); y+=12;
+  for(let r=lo;r<hi;r++){const ry=y+(r-lo)*RH; ctx.fillStyle=(r-lo)%2?'#FFFDF6':'#F6EEDC'; ctx.fillRect(TX,ry,TW,RH-4); ctx.fillStyle='#E4D8BE'; for(let m=10;m<60;m+=10) ctx.fillRect(TX+TW*m/60,ry,1,RH-4);
+    txt(String((ds+r)%24),TX-12,ry+RH/2+7,'20px '+F,mute,'right')}
+  const draw=(a,b,col,label,kind)=>{a=Math.max(a,lo*60); b=Math.min(b,hi*60); if(b<=a) return; let best=null;
+    for(let r=Math.floor(a/60);r*60<b;r++){const m0=Math.max(a,r*60)-r*60, m1=Math.min(b,(r+1)*60)-r*60; if(m1<=m0) continue; const rx=TX+TW*m0/60, rw=Math.max(2,TW*(m1-m0)/60), ry=y+(r-lo)*RH;
+      if(kind==='fix'){ctx.globalAlpha=.28; ctx.fillStyle=col; ctx.fillRect(rx,ry,rw,RH-4); ctx.globalAlpha=1; ctx.fillStyle=col; ctx.fillRect(rx,ry,3,RH-4)}
+      else{ctx.fillStyle=col; ctx.fillRect(rx,ry+4,rw,RH-12)}
+      if(!best||rw>best[2]) best=[rx,ry,rw]}
+    if(o.labels&&label&&best&&best[2]>=44){ctx.font=(RH>40?'18px ':'16px ')+F; const t=fit(label,best[2]-10); if(t){ctx.fillStyle=kind==='fix'?ink:'#FFFFFF'; if(kind!=='fix'){ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=3; ctx.strokeText(t,best[0]+6,best[1]+RH/2+6)} ctx.fillText(t,best[0]+6,best[1]+RH/2+6)}}};
+  fx.forEach(f=>draw(f.a,f.b,dcCol(f.e.color),f.e.title,'fix')); cl.forEach(f=>draw(f.a,f.b,dcCol(f.e.color),f.e.title,'fix'));
+  const tk={}; allOf('tasks-').forEach(t=>tk[t.id]=t.title);
+  sg.forEach(q=>draw(q.a,q.b,dcCol(sub(q.s.sub).color),tk[q.s.task]||sub(q.s.sub).name,'bar'));
+  ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.strokeRect(TX,top+12,TW,(hi-lo)*RH-4);
+  y+=(hi-lo)*RH+30;
+  // 할 일
+  const ts=tasksOf(k);
+  if(o.tasks!=='hide'&&ts.length){const dn=ts.filter(t=>t.done).length; y+=30; y=head(TR('할 일')+' '+dn+'/'+ts.length,y)+8;
+    if(o.tasks==='show'){const show=ts.slice(0,14); show.forEach(t=>{y+=40; ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.fillStyle=t.done?'#58B058':'#FFFFFF'; ctx.fillRect(P,y-24,26,26); ctx.strokeRect(P,y-24,26,26);
+        if(t.done){ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(P+6,y-11); ctx.lineTo(P+11,y-5); ctx.lineTo(P+21,y-18); ctx.stroke()}
+        ctx.font='24px '+F; ctx.fillStyle=t.done?mute:ink; const tt=fit(t.title||'',W-2*P-50); ctx.fillText(tt,P+42,y); if(t.done){ctx.fillRect(P+42,y-9,ctx.measureText(tt).width,2)}});
+      if(ts.length>show.length){y+=36; txt(TR('외 {n}개').replace('{n}',ts.length-show.length),P+42,y,'22px '+F,mute)}}
+    else{y+=34; ctx.fillStyle='#EADFC8'; ctx.fillRect(P,y-22,W-2*P,24); ctx.fillStyle='#58B058'; ctx.fillRect(P,y-22,(W-2*P)*dn/ts.length,24); ctx.strokeStyle=ink; ctx.lineWidth=3; ctx.strokeRect(P,y-22,W-2*P,24)}
+    y+=36}
+  // 같이 공부한 동물
+  const ps=dcPets(k), ap=activePet(), list=ps.length?ps:ap&&D.total?[{p:ap,sec:0,wear:ap.wear||{}}]:[];
+  if(list.length){y+=24; y=head(ps.length?TR('같이 공부한 친구'):TR('오늘의 친구'),y);
+    const shown=list.slice(0,5), cw=(W-2*P)/shown.length, s=shown.length>3?5:7, base=y+10+16*s;
+    shown.forEach((q,i)=>{const cx=P+cw*i+cw/2, st=Math.max(1,stageOf(petXP(q.p))), G=poseG(q.p.sp,st,q.wear,'happy',petXP(q.p)).G, gw=G[0].length, hh=spriteH(q.p.sp,st);
+      ctx.fillStyle='#F0E4C8'; ctx.beginPath(); ctx.ellipse(cx,base+4,gw*s/2.2,10,0,0,Math.PI*2); ctx.fill();
+      cvPet(ctx,q.p.sp,q.p,cx-gw*s/2+(G.px||0)*s,base,s,q.wear,petXP(q.p));
+      txt(fit(q.p.name,cw-12),cx,base+44,'bold 24px '+F,ink,'center'); if(q.sec) txt(fmtDur(q.sec),cx,base+76,'22px '+F,mute,'center')});
+    y=base+(list[0].sec?92:60)}
+  y+=34; txt('Align · '+TR('하루 공부 카드'),P,y,'18px '+F,mute); y+=P-10;
+  const out=document.createElement('canvas'); out.width=W; out.height=y; const c2=out.getContext('2d'); c2.drawImage(cv,0,0);
+  c2.fillStyle=ink; [[0,0,W,8],[0,y-8,W,8],[0,0,8,y],[W-8,0,8,y]].forEach(r=>c2.fillRect(...r)); return out}
+async function dcSave(cv,k){const b=await new Promise(res=>cv.toBlob(res,'image/png')); if(!b){toast(TR('그림을 만들지 못했어요')); return} const name='align-day-'+k+'.png', file=new File([b],name,{type:'image/png'});
+  try{if(/iPad|iPhone|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]}); return}}catch(e){if(e&&e.name==='AbortError') return}
+  const u=URL.createObjectURL(b), a=document.createElement('a'); a.href=u; a.setAttribute('download',name); document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('🖼 '+TR('그림으로 저장했어요'))}
+async function dayCardDlg(k){
+  try{await Promise.all([document.fonts.load('24px Galmuri11'),document.fonts.load('bold 24px Galmuri11')])}catch(e){}
+  const o=dcOpt(), box=h('div',{class:'dcprev'}); let cv=null;
+  const paint=()=>{cv=dcDraw(k,o); cv.className='dccv'; box.replaceChildren(cv)};
+  const seg=(key,opts)=>h('div',{class:'seg wrap'},opts.map(([v,l])=>h('button',{'aria-pressed':String(o[key]===v),onclick:e=>{o[key]=v; dcSetOpt(o); [...e.target.parentNode.children].forEach(b=>b.setAttribute('aria-pressed',String(b===e.target))); paint()}},l)));
+  openDlg('🖼 '+TR('하루 공부 카드'),h('div',{class:'dcwrap'},box,h('div',{class:'form dcopts'},
+      h('label',null,TR('타임테이블 글씨'),seg('labels',[[1,TR('보이기')],[0,TR('숨기기')]])),
+      h('label',null,TR('할 일'),seg('tasks',[['show',TR('내용까지')],['count',TR('개수만')],['hide',TR('숨기기')]])),
+      h('label',null,TR('시간 범위'),seg('range',[['study',TR('기록 있는 시간만')],['all',TR('하루 전체')]])))),
+    [h('button',{onclick:closeDlg},TR('닫기')),h('button',{class:'primary',onclick:()=>cv&&dcSave(cv,k)},TR('이미지로 저장'))],true);
+  paint()}
 let mT=null, mDate=null; // 오늘 탭 메모: 날짜마다 하나, 쓰는 대로 저장
 const memoOf=k=>{const d=S.docs['memo-'+k.slice(0,7)], it=d&&d[k]; return it&&!it.x?it.text:''};
 function memoSave(k,text){const cur=memoOf(k), doc='memo-'+k.slice(0,7); if(text===cur) return; if(!text.trim()){if(cur) del(doc,k); return} put(doc,{id:k,text})}
@@ -8647,7 +8728,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v278'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v279'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
