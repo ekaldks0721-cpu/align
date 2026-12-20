@@ -4477,7 +4477,7 @@ function wearG(G,st,wear){
   const SPW=SP[CURSP]||{}, A=Object.assign({},tplA(st),SPW.wearAt||{}), t=A.top, P=[], HX=(SPW.wearAt&&SPW.wearAt.cx||8)-8, EX=A.eyeX||SPW.eyeX||[5,10]; // 머리가 틀 밖이거나 옆을 보는 친구는 wearAt으로 옷 자리를 따로 정해요
   const put=(rows,cols,x0,y0)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.') {gset(G,HX+x0+i,y0+j,ch==='o'?'o':cols[ch]||'#000') }}));
   const w=wear||{};
-  if(w.head&&SPW.ownHat) {const n=SPW.ownHat; for(let y=0;y<n;y++) for(let x=0;x<16;x++) G[y][x]='.'; for(let x=0;x<16;x++) if(G[n][x]!=='.'&&G[n][x]!=='o') G[n-1][x]='o'} // 원래 모자를 쓴 친구(꼬마 요정·산타·목도리 펭귄)는 다른 머리 장식을 하면 원래 모자를 벗어요
+  if(w.head&&SPW.ownHat&&!(WEAR[w.head]&&WEAR[w.head].side)){const n=SPW.ownHat; for(let y=0;y<n;y++) for(let x=0;x<16;x++) G[y][x]='.'; for(let x=0;x<16;x++) if(G[n][x]!=='.'&&G[n][x]!=='o') G[n-1][x]='o'} // 원래 모자를 쓴 친구(꼬마 요정·산타·목도리 펭귄)는 다른 머리 장식을 하면 원래 모자를 벗어요 (꽃·리본처럼 옆에 꽂는 건 모자 위에)
   if(w.head&&WEAR[w.head]){const d=WEAR[w.head], H=d.r.length, Wd=Math.max(...d.r.map(r=>r.length));
     if(d.side){const x0=d.side<0?(A.small?4:3):(A.small?9:10), y0=t-1; put(d.r,d.c,x0,y0)}
     else{const x0=Math.round(8-Wd/2), y0=t+1-H+1; put(d.r,d.c,x0,y0)}
@@ -8743,7 +8743,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v282'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v283'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
