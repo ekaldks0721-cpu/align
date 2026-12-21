@@ -6891,8 +6891,8 @@ window.I18N_EN={
   "전설의 엽서 「산타 썰매 위에서」":"Legendary postcard “On Santa's Sleigh”",
   "크리스마스 마을 배경도 선물로 받았어요":"You also got the Christmas Village background",
   "12월 {n}일 칸":"December {n}",
-  "12월에 타이머로 10분 넘게 집중한 날마다 한 칸을 열 수 있어요. 바빴던 날은 나중에 집중해서 지난 칸을 열어도 돼요.":"Each December day you focus with the timer for over 10 minutes lets you open one door. Missed a busy day? Focus later and open the past doors then.",
-  "12월 1일부터 열려요! 12월에 10분 넘게 집중한 날마다 한 칸씩 열 수 있어요. 24일엔 산타 모자, 25일엔 전설의 엽서가 기다려요.":"Opens December 1! Each December day you focus over 10 minutes opens one door. A Santa hat waits on the 24th and a legendary postcard on the 25th.",
+  "12월에 타이머로 10분 넘게 집중한 날마다 한 칸, 1시간 넘게 집중한 날은 두 칸을 열 수 있어요. 바빴던 날은 나중에 집중해서 지난 칸을 열어도 돼요.":"Each December day you focus with the timer for over 10 minutes opens one door, and over an hour opens two. Missed a busy day? Focus later and open the past doors then.",
+  "12월 1일부터 열려요! 12월에 10분 넘게 집중한 날마다 한 칸, 1시간 넘게 집중한 날은 두 칸씩 열 수 있어요. 24일엔 산타 모자, 25일엔 전설의 엽서가 기다려요.":"Opens December 1! Each December day you focus over 10 minutes opens one door, and over an hour opens two. A Santa hat waits on the 24th and a legendary postcard on the 25th.",
   "열 수 있는 칸":"Doors to open",
   "집중한 날 {n}일 · 연 칸 {m}개":"Focus days {n} · opened {m}",
   "오늘 10분 집중하면 +1":"Focus 10 min today for +1",
@@ -8512,4 +8512,6 @@ window.I18N_EN={
 "이미지로 저장": "Save image",
 "과목별 시간": "Time by subject",
 "공부한 시간에 넣을 카테고리": "Categories counted in study time",
+"모은 칸 {n}개 · 연 칸 {m}개": "Doors earned {n} · opened {m}",
+"오늘 1시간 채우면 +1": "Reach 1 hour today for +1",
 };
