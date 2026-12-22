@@ -8528,4 +8528,5 @@ window.I18N_EN={
 "어려운 {s}부터 하다니, 오늘 좀 멋진데?": "Starting with tough {s}? Pretty cool today",
 "{s}, 딱 10분만 같이 버텨 보자": "{s} — let's hang in there for just 10 minutes",
 "제일 하기 싫은 {s}을(를) 고르다니. 내가 옆에서 응원할게": "You picked {s}, the one you like least. I'll cheer you on",
+"알 속에서 같이 공부 중이에요. {n}분 더 집중하면 태어나요!": "Studying with you from inside the egg. {n} more minutes of focus to hatch!",
 };

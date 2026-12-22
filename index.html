@@ -693,6 +693,7 @@ body.kb #buddy{display:none!important}
 .pcard[data-bg=night] .pcpic,.pcard[data-bg=space] .pcpic{background:radial-gradient(#fff 1px,transparent 1.5px) 0 0/18px 14px,linear-gradient(var(--s1),var(--s2) 62%,var(--g) 62%)}
 .pclm{position:absolute;right:.5rem;top:.4rem;font-size:2.6rem;line-height:1} .pcpet{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);line-height:0}
 .pctx{position:relative;padding:.8rem .9rem .7rem;display:flex;flex-direction:column;gap:.3rem;background:repeating-linear-gradient(transparent 0 1.55rem,#E8DCC4 1.55rem calc(1.55rem + 1px))}
+.palegg{display:flex;align-items:center;gap:.8rem;padding:.4rem .2rem} .palegg svg{flex:none;image-rendering:pixelated} .palegg .palsay{font-size:.9rem;line-height:1.4}
 .pcstamp{align-self:flex-end;display:flex;flex-direction:column;align-items:center;font-size:1.5rem;line-height:1.1;padding:.2rem .3rem;border:2px dotted #D07070;background:#FFF;transform:rotate(4deg)} .pcstamp small{font-size:.55rem;color:#A04848}
 .pctx b{font-size:1rem} .pctx p{margin:0;font-size:.95rem;line-height:1.55rem} .pcfrom{align-self:flex-end;font-size:.85rem;color:#6A6050}
 @media (max-width:520px){.pcard{grid-template-columns:1fr}.pcpic{border-right:0;border-bottom:2px dashed #C9B99A}}
@@ -8398,8 +8399,11 @@ function palLine(p){ // 이름 부르기 · 둘만의 말이 섞인 평소 말
 /* 그리기: 타이머 카드 안 짝꿍 자리 */
 function paintPal(force){
   const box=$('#t-pal'); if(!box) return; const p=activePet(), now=Date.now();
-  if(!p||!stageOf(petXP(p))){box.hidden=true; return} box.hidden=false;
+  if(!p){box.hidden=true; return} box.hidden=false;
   if(palOff()){if(box.dataset.k!=='off'){box.dataset.k='off'; box.replaceChildren(h('button',{class:'quiet palopen',onclick:()=>{try{localStorage.removeItem('align.palHide')}catch(e){} box.dataset.k=''; paintPal(1)}},'🐾 '+TR('공부 짝꿍 보기')))} return}
+  if(!stageOf(petXP(p))){const xp=petXP(p), F=focusState(), live=F.focus?Math.floor(elapsedMs()/6e4):0, left=Math.max(1,STAGES[1][0]-xp-live), f=Math.floor(now/600)%2, k='egg|'+p.id+'|'+left+'|'+(F.focus?f:0); // 짝꿍이 아직 알이면 알이 창에서 같이 공부해요
+    if(box.dataset.k!==k){box.dataset.k=k; box.replaceChildren(h('div',{class:'palegg'},petSVG(p.sp,0,{},F.focus?'egg'+(f+1):'egg',72,xp),h('div',{class:'palsay'},h('b',null,p.name),' · ',TR('알 속에서 같이 공부 중이에요. {n}분 더 집중하면 태어나요!').replace('{n}',left))))} return}
+  if(box.dataset.k&&box.dataset.k.indexOf('egg|')===0){box.dataset.k=''; box.replaceChildren()}
   if(!force&&now-PAL.lastPaint<700) return; PAL.lastPaint=now;
   palDaily(p); palProgress(p);
   const k=today(), d=palDay(k), st=Math.max(1,stageOf(petXP(p))), F=focusState(), started=T.running||T.elapsed>0, paused=isFocus()&&started&&!T.running, m=Math.floor(rewardDay(k)/60), f=Math.floor(now/600)%2;
@@ -8756,7 +8760,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v286'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v287'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
