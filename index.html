@@ -8595,10 +8595,11 @@ function xmChristmas(force){ // 12월 25일: 눈 내리는 축하 + 비밀 산�
     h('p',{style:'text-align:center'},TR('두 달 동안 정말 열심히 했어요. 동물 친구들이 몰래 준비한 선물을 열어 봐요!')),
     pr.length?h('ul',{class:'xss'},pr.map(([g,p],i)=>{const w=xmWish(p), hand=i<Math.floor(xwProg(2)*pr.length+1e-9); return h('li',null,h('span',{class:'emo'},w[2]),hand?h('span',{class:'small xhand'},'🎀 '+TR('손수 만든')):null,h('span',null,jo((g?TR('{g}이(가) {p}에게 「{w}」을(를) 선물했어요'):TR('산타 할아버지가 {p}에게 「{w}」을(를) 선물했어요')).replace('{g}',g?g.name:'').replace('{p}',p.name).replace('{w}',w[1]))))})):null,
     got?h('p',{class:'small',style:'text-align:center'},'+'+got+' '+COIN):null),[h('button',{class:'primary',onclick:closeDlg},TR('메리 크리스마스!'))],'wide')}
-/* 어드벤트 캘린더: 12월에 10분 넘게 집중한 날마다 한 칸, 1시간 넘게면 두 칸. 지난 칸도 나중에 열 수 있어요 */
+/* 어드벤트 캘린더: 12월에 집중한 시간 10분마다 한 칸. 오늘 날짜 칸까지 열 수 있어요 */
 const XADV=[null,['snow',3],['coin',50],['orn'],['snow',3],['dud'],['coin',80],['snow',5],['trip','xmas:s0'],['orn'],['snow',4],['dud'],['coin',100],['trip','xmas:c0'],['snow',5],['out','earmuffs'],['coin',120],['dud'],['snow',6],['trip','xmas:s2'],['trip','xmasx:s3'],['snow',6],['coin',150],['trip','xmas:c3'],['santa'],['final']];
 const XDUD=[TR('양말 한 짝'),TR('반쯤 먹은 빼빼로'),TR('반짝이는 돌멩이 (제일 예쁜 걸로 골랐대요)'),TR('자기 사진'),TR('빈 상자 (상자가 선물이래요)'),TR('솔방울 세 개'),TR('구겨진 그림 한 장'),TR('깃털 하나')];
-function xmTokens(){const Y=xmY(), last=Math.min(25,xmDay()); let n=0; for(let d=1;d<=last;d++) {const r=rewardDay(Y+'-12-'+String(d).padStart(2,'0')); n+=r>=3600?2:r>=600?1:0} return n} // 10분 넘게 집중한 날 한 칸, 1시간 넘게 집중한 날 두 칸
+function xmSecs(){const Y=xmY(), last=Math.min(25,xmDay()); let t=0; for(let d=1;d<=last;d++) t+=rewardDay(Y+'-12-'+String(d).padStart(2,'0')); return t}
+function xmTokens(){return Math.floor(xmSecs()/600)} // 날짜 상관없이 12월에 집중한 시간 10분마다 한 칸 (여는 건 오늘 날짜 칸까지)
 function xmAdvOpen(e,n){
   const Y=xmY(), id='adv-'+Y+'-'+n, opened=items('xmas').filter(d=>d.id.indexOf('adv-'+Y+'-')===0).length; if(xmDoc(id)||n>xmDay()||opened>=xmTokens()) return;
   const [kind,v]=XADV[n], p=activePet(), why=TR('어드벤트 {n}일').replace('{n}',n); let big='', sub='', show=null;
@@ -8617,8 +8618,8 @@ function xmAdvOpen(e,n){
 function xmAdvPanel(e){
   const Y=xmY(), dec=xmDec(), opened=items('xmas').filter(d=>d.id.indexOf('adv-'+Y+'-')===0), tok=dec?xmTokens():0, left=tok-opened.length, day=dec?xmDay():0;
   const emo=n=>{const k=XADV[n][0]; return {snow:'❄️',coin:'🪙',orn:'🎄',dud:'🎁',trip:'💌',out:'👒',santa:'🎅',final:'🛷'}[k]};
-  return [h('p',{class:'small'},dec?TR('12월에 타이머로 10분 넘게 집중한 날마다 한 칸, 1시간 넘게 집중한 날은 두 칸을 열 수 있어요. 바빴던 날은 나중에 집중해서 지난 칸을 열어도 돼요.'):TR('12월 1일부터 열려요! 12월에 10분 넘게 집중한 날마다 한 칸, 1시간 넘게 집중한 날은 두 칸씩 열 수 있어요. 24일엔 산타 모자, 25일엔 전설의 엽서가 기다려요.')),
-    dec?h('div',{class:'evbar xmas'},h('b',null,TR('열 수 있는 칸')+' '+Math.max(0,left)),h('span',{class:'small'},TR('모은 칸 {n}개 · 연 칸 {m}개').replace('{n}',tok).replace('{m}',opened.length)),(r=>r<600?h('span',{class:'small sp'},TR('오늘 10분 집중하면 +1')):r<3600&&xmDay()<=25?h('span',{class:'small sp'},TR('오늘 1시간 채우면 +1')):null)(rewardDay(today()))):null,
+  return [h('p',{class:'small'},dec?TR('12월에 타이머로 10분 집중할 때마다 한 칸을 열 수 있어요. 날짜와 상관없이 오늘 날짜 칸까지 열 수 있어요.'):TR('12월 1일부터 열려요! 12월에 10분 집중할 때마다 한 칸씩 열 수 있어요. 24일엔 산타 모자, 25일엔 전설의 엽서가 기다려요.')),
+    dec?h('div',{class:'evbar xmas'},h('b',null,TR('열 수 있는 칸')+' '+Math.max(0,Math.min(left,Math.min(25,day)-opened.length))),h('span',{class:'small'},TR('모은 칸 {n}개 · 연 칸 {m}개').replace('{n}',tok).replace('{m}',opened.length)),opened.length<Math.min(25,day)&&xmDay()<=25?h('span',{class:'small sp'},TR('{n}분 더 집중하면 +1').replace('{n}',Math.max(1,Math.ceil((600-xmSecs()%600)/60)))):null):null,
     (mem=>mem.length?h('div',{class:'xadvsocks'},mem.map((q,i)=>h('div',{class:'xadvsock'},h('span',{class:'xadvin'},opened.filter(d=>(d.n-1)%mem.length===i).slice(-3).map(d=>emo(d.n)).join('')),sockSVG(xmSockOf(q.id,i),34),h('small',null,q.name)))):null)(xmMembers()), // 연 칸의 선물은 양말에 차례로 담겨요
     h('div',{class:'xadv'},Array.from({length:25},(_,i)=>{const n=i+1, d=xmDoc('adv-'+Y+'-'+n), can=dec&&!d&&n<=day&&left>0;
       return h('button',{class:'xcell'+(d?' open':can?' can':'')+(n===24||n===25?' big':''),disabled:!can,onclick:()=>xmAdvOpen(e,n),title:d&&d.late?TR('늦게 열었어요'):''},h('b',null,n),h('span',{class:'emo'},d?emo(n):n>day?'🔒':'🎁'),d&&d.late?h('small',null,'⏰'):null)}))]}
@@ -8743,7 +8744,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v284'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v285'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
