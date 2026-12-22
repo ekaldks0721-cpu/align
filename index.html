@@ -78,6 +78,8 @@ main{max-width:1080px;margin:0 auto;padding:1.1rem 1rem 2rem}
 
 /* 오늘 */
 .dayhead{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .8rem;margin-bottom:.9rem}
+.wakebtn{border-radius:999px;padding:.3em .9em;font-weight:700;background:color-mix(in srgb,#F8C838 22%,var(--surface));border:1px solid color-mix(in srgb,#E8A818 45%,transparent);color:var(--ink)} .wakebtn.done{font-weight:600;background:transparent}
+.wkchart{width:100%;height:auto;display:block;margin-top:.6rem;overflow:visible} .wkchart text{font-size:10px;fill:var(--ink2)} .wkstat{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:.5rem} .wkstat b{display:block;font-size:1.25rem}
 .dayhead .date{font:700 1.6rem/1.2 var(--serif);letter-spacing:-.02em}
 .goal{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:.5rem}
 .goal i{display:block;height:100%;background:linear-gradient(90deg,var(--g3,#4F8BF7),var(--accent));border-radius:99px}
@@ -887,6 +889,7 @@ input.selbox{accent-color:var(--accent)}
     <span class="hello" id="d-hello"></span>
     <span class="date" id="d-date"></span>
     <span class="xdn" id="d-xm" hidden></span>
+    <button class="wakebtn" id="d-wake" hidden></button>
     <span class="row">
       <button class="quiet" id="d-prev" aria-label="이전 날">◀</button>
       <button class="quiet" id="d-today">오늘</button>
@@ -2166,6 +2169,7 @@ function renderToday(){
   applyLayout(); if(editing) paintEdit(); try{paintQuestCard()}catch(e){}
   ensureRepeats(today());
   const [y,m,d]=parts(viewDate);
+  paintWake();
   $('#d-date').textContent=dayTitle(viewDate)+(y!==new Date().getFullYear()?' ('+y+')':'');
   $('#d-today').disabled=viewDate===today();
   {const e=XM(), el=$('#d-xm'); if(el){const n=e?Math.round((new Date(+xmY(),11,25)-new Date(...(q=>[q[0],q[1]-1,q[2]])(parts(today()))))/864e5):0; el.hidden=!e||viewDate!==today(); el.textContent=n>0?'🎄 '+TR('크리스마스까지 {n}일').replace('{n}',n):'🎄 '+TR('메리 크리스마스!')}} // 크리스마스까지 며칠
@@ -2214,6 +2218,41 @@ function goTo(v,k){ // 탭을 바꾸고 그 날짜로 이동
   else if(v==='dash'){/* 날짜가 없는 화면 */}
   else if(v==='stats'){stMode='week'; stAnchor=k; renderStats(); const r=$('#review'); if(r&&r.scrollIntoView) r.scrollIntoView({block:'start'})}
 }
+/* ☀️ 기상: 오늘 탭 위쪽 버튼으로 일어난 시간을 남기고, 통계 탭에서 추이를 봐요 ('wake' 모음: 날짜마다 {id:날짜, t:자정부터 분}) */
+const wakeOf=k=>{const it=(S.docs.wake||{})[k]; return it&&!it.x&&it.t!=null?it:null};
+const WAKE_HI=[TR('좋은 아침! 오늘도 같이 해 보자'),TR('일어났구나! 물 한 잔 마시고 시작하자'),TR('굿모닝! 오늘은 어떤 하루가 될까?'),TR('기지개 쭉~ 오늘도 반가워'),TR('일어났네! 오늘도 반가워')];
+function wakeSet(k,t){put('wake',{id:k,t}); render()}
+function wakeEdit(k,t0){const inp=h('input',{type:'time',value:hm(t0),style:'font-size:1.1rem'});
+  openDlg('☀️ '+TR('기상 시간'),h('div',{class:'form'},h('label',null,dayTitle(k),inp)),[h('button',{class:'quiet',onclick:()=>{del('wake',k); closeDlg(); render()}},TR('지우기')),h('button',{onclick:closeDlg},TR('취소')),h('button',{class:'primary',onclick:()=>{const m=/^(\d+):(\d+)/.exec(inp.value); if(!m) return; closeDlg(); wakeSet(k,+m[1]*60+ +m[2])}},TR('저장'))])}
+function paintWake(){const b=$('#d-wake'); if(!b) return; const k=viewDate, w=wakeOf(k), isT=k===today();
+  b.hidden=!w&&!isT; if(b.hidden) return; b.className='wakebtn'+(w?' done':''); b.textContent=w?'☀️ '+hm(w.t)+' '+TR('기상'):'☀️ '+TR('기상');
+  b.title=w?TR('눌러서 기상 시간 고치기'):TR('지금 일어났어요');
+  b.onclick=async()=>{const w2=wakeOf(k); if(w2){wakeEdit(k,w2.t); return}
+    const d=new Date(), t=d.getHours()*60+d.getMinutes(); if(t>=14*60&&!(await ask(TR('지금 일어났어요?'),TR('{t}을 기상 시간으로 남길까요? 다른 시간이면 통계 탭의 기상 시간 카드에서 넣을 수 있어요.').replace('{t}',hm(t)),TR('남기기')))) return; // 오후에 누르면 한 번 물어봐요
+    const prev=wakeAvg(addDays(k,-7),addDays(k,-1)); wakeSet(k,t);
+    toast('☀️ '+hm(t)+' '+TR('기상!')+(prev!=null&&Math.abs(prev-t)>=10?' '+(t<prev?TR('최근 평균보다 {n} 일찍 일어났어요'):TR('최근 평균보다 {n} 늦게 일어났어요')).replace('{n}',fmtDur(Math.abs(prev-t)*60)):'')); buddySay(pick(WAKE_HI),4500)}}
+function wakeAvg(a,b){let n=0,s=0; for(let k=a;k<=b;k=addDays(k,1)){const w=wakeOf(k); if(w){n++; s+=w.t}} return n?Math.round(s/n):null}
+function wakeCard(days){
+  const pts=days.map((k,i)=>({k,i,w:wakeOf(k)})).filter(o=>o.w), any=items('wake').some(x=>!x.x);
+  const addBtn=h('button',{class:'quiet',onclick:()=>{const inp=h('input',{type:'time',value:'07:00'}), dt=h('input',{type:'date',value:today(),max:today()});
+    openDlg('☀️ '+TR('기상 시간 넣기'),h('div',{class:'form'},h('label',null,TR('날짜'),dt),h('label',null,TR('일어난 시간'),inp)),[h('button',{onclick:closeDlg},TR('취소')),h('button',{class:'primary',onclick:()=>{const m=/^(\d+):(\d+)/.exec(inp.value); if(!m||!dt.value) return; closeDlg(); wakeSet(dt.value,+m[1]*60+ +m[2])}},TR('저장'))])}},TR('+ 지난 기상 넣기'));
+  const head=h('div',{class:'row'},h('h2',null,'☀️ '+TR('기상 시간')),h('span',{class:'sp'}),addBtn);
+  if(!pts.length) return h('section',{class:'card'},head,h('p',{class:'small muted',style:'margin:.5rem 0 0'},any?TR('이 기간에는 기상 기록이 없어요.'):TR('오늘 탭 위쪽의 ☀️ 기상 버튼을 누르면 일어난 시간이 남아요. 며칠 모이면 여기서 추이를 볼 수 있어요.')));
+  const ts=pts.map(o=>o.w.t), avg=Math.round(ts.reduce((a,b)=>a+b,0)/ts.length), lo=Math.min(...ts), hi=Math.max(...ts);
+  const n=days.length, prevAvg=wakeAvg(addDays(days[0],-n),addDays(days[0],-1));
+  const y0=Math.floor((lo-30)/60)*60, y1=Math.ceil((hi+30)/60)*60, W=640, H=200, L=44, R=12, T=12, B=24, X=i=>L+(n>1?i*(W-L-R)/(n-1):(W-L-R)/2), Y=t=>T+(t-y0)/(y1-y0)*(H-T-B); // 위쪽이 이른 시간
+  const ns='http://www.w3.org/2000/svg', el=(tag,a,txt)=>{const e=document.createElementNS(ns,tag); for(const q in a) e.setAttribute(q,a[q]); if(txt!=null) e.textContent=txt; return e};
+  const svg=el('svg',{viewBox:'0 0 '+W+' '+H,class:'wkchart',role:'img','aria-label':TR('기상 시간 추이')});
+  const step=(y1-y0)>360?120:60; for(let t=y0;t<=y1;t+=step){svg.append(el('line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:'currentColor','stroke-opacity':.12})); svg.append(el('text',{x:L-6,y:Y(t)+3,'text-anchor':'end'},hm(t)))}
+  svg.append(el('line',{x1:L,x2:W-R,y1:Y(avg),y2:Y(avg),stroke:'#E8A818','stroke-dasharray':'4 4','stroke-width':1.5}));
+  const every=Math.max(1,Math.ceil(n/8)); days.forEach((k,i)=>{if(i%every===0||i===n-1) svg.append(el('text',{x:X(i),y:H-6,'text-anchor':'middle'},String(+k.slice(8))))});
+  if(pts.length>1) svg.append(el('polyline',{points:pts.map(o=>X(o.i)+','+Y(o.w.t)).join(' '),fill:'none',stroke:'var(--accent)','stroke-width':2.5,'stroke-linejoin':'round'}));
+  pts.forEach(o=>{const c=el('circle',{cx:X(o.i),cy:Y(o.w.t),r:4.5,fill:'var(--surface)',stroke:'var(--accent)','stroke-width':2.5,style:'cursor:pointer'}); c.append(el('title',{},dayTitle(o.k)+' · '+hm(o.w.t))); c.addEventListener('click',()=>wakeEdit(o.k,o.w.t)); svg.append(c)});
+  const diff=prevAvg!=null?avg-prevAvg:null, st=(l,v,sub)=>h('div',null,h('span',{class:'small muted'},l),h('b',null,v),sub?h('span',{class:'small muted'},sub):null);
+  return h('section',{class:'card'},head,
+    h('div',{class:'wkstat'},st(TR('평균 기상'),hm(avg),diff!=null&&Math.abs(diff)>=5?(diff<0?TR('지난 기간보다 {n} 일찍'):TR('지난 기간보다 {n} 늦게')).replace('{n}',fmtDur(Math.abs(diff)*60)):diff!=null?TR('지난 기간과 비슷해요'):''),
+      st(TR('가장 이른 날'),hm(lo)),st(TR('가장 늦은 날'),hm(hi)),st(TR('기록한 날'),TR('{n}일').replace('{n}',pts.length))),
+    svg,h('p',{class:'small muted',style:'margin:.3rem 0 0'},TR('점선은 이 기간의 평균이에요. 위로 갈수록 일찍 일어난 날이에요. 점을 누르면 고칠 수 있어요.')))}
 function renderStats(){
   if(document.activeElement&&document.activeElement.id==='rv-text') return; // 소감을 쓰는 중에는 화면을 다시 그리지 않음
   if(stCat===null&&S.settings.v.stCat!=null) stCat=Array.isArray(S.settings.v.stCat)?S.settings.v.stCat.slice():S.settings.v.stCat;
@@ -2290,6 +2329,7 @@ function renderStats(){
     h('section',{class:'card'},h('h2',null,TR('시간대별')),
       h('div',{class:'bars',style:'height:90px;margin-top:.8rem'},hrs.map((x,i)=>h('div',{class:'b',title:i+TR('시 ')+fmtDur(x.sec)},h('i',{style:'height:'+(x.sec/hmax*100)+'%;background:var(--accent)'})))),
       h('div',{class:'xl'},hrs.map((_,i)=>h('span',null,i%6===0?i:''))),h('p',{class:'small muted',style:'margin:.6rem 0 0'},hourNote)),
+    wakeCard(days),
     h('section',{class:'card'},h('div',{class:'row'},h('h2',null,TR('최근 22주')),h('span',{class:'small muted sp'},goal?TR('색이 진할수록 하루 목표에 가까운 날'):TR('색이 진할수록 오래 한 날'))),h('div',{class:'scroll',style:'margin-top:.7rem'},h('div',{class:'heat'},cells))),
     renderStickers(),
     h('section',{class:'card'},h('div',{class:'row'},h('h2',null,TR('기록')),h('span',{class:'sp row'},h('button',{class:'primary',onclick:()=>aiExportDlg({kind:stMode==='week'?'week':'month',date:stAnchor})},TR('AI 분석용으로 내보내기')),h('button',{hidden:!downloads&&!!window.claude,onclick:()=>exportData('csv')},TR('CSV로 내보내기')),h('button',{hidden:!downloads&&!!window.claude,onclick:()=>exportData('json')},TR('JSON 백업')))),
@@ -8760,7 +8800,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v287'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v288'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;
