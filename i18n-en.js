@@ -6789,7 +6789,7 @@ window.I18N_EN={
   "타이머로 집중하면 10분마다 {c} 1개 (한 번에 최대 6개). 모은 {c}(으)로 한정 옷과 배경을 바꿀 수 있어요. 이벤트가 끝나도 바꾼 건 계속 쓸 수 있어요.":"Focus with the timer to get 1 {c} every 10 minutes (up to 6 at once). Trade {c} for limited outfits and backgrounds. You keep them after the event ends.",
   "크리스마스":"Christmas",
   "눈송이":"snowflakes",
-  "12월 25일까지 집중하면 눈송이를 받아요. 눈송이로 트리 장식과 한정 옷, 크리스마스 마을 배경을 사요. 동물들이 산타에게 편지를 쓰고, 12월엔 어드벤트 캘린더가 열려요. 오래 집중하면 눈사람과 루돌프가 찾아와요!":"Until December 25, focusing earns snowflakes. Spend them on tree ornaments, limited outfits and the Christmas Village background. Your pets write letters to Santa, and the advent calendar opens in December. Focus long enough and a snowman and Rudolph come to visit!",
+  "12월 31일까지 집중하면 눈송이를 받아요. 눈송이로 트리 장식과 한정 옷, 크리스마스 마을 배경을 사요. 동물들이 산타에게 편지를 쓰고, 12월엔 어드벤트 캘린더가 열려요. 오래 집중하면 눈사람과 루돌프가 찾아와요!":"Until December 31, focusing earns snowflakes. Spend them on tree ornaments, limited outfits and the Christmas Village background. Your pets write letters to Santa, and the advent calendar opens in December. Focus long enough and a snowman and Rudolph come to visit!",
   "빨간 방울":"Red Bauble",
   "금빛 방울":"Gold Bauble",
   "지팡이 사탕":"Candy Canes",
@@ -8558,4 +8558,6 @@ window.I18N_EN={
 "지금 일어났어요?": "Just woke up?",
 "{t}을 기상 시간으로 남길까요? 다른 시간이면 통계 탭의 기상 시간 카드에서 넣을 수 있어요.": "Log {t} as your wake-up time? For a different time, add it from the wake-up card in Stats.",
 "남기기": "Log it",
+"남은 칸은 12월 31일까지 열 수 있어요.": "Remaining doors stay open until December 31.",
+"비밀 산타 다시 보기": "See Secret Santa again",
 };
