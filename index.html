@@ -1505,6 +1505,7 @@ function sessionDlg(s,startTs,endTs){
   openDlg(isNew?TR('기록 추가'):TR('기록 고치기'),[
     seg,lSub,lTask,lPT,lPN,lEv,lEvP,lCol,h('label',null,TR('날짜'),fDate),h('label',null,TR('시작'),fS),h('label',null,TR('끝'),fE),
     !isNew&&s.segs.length>1?h('p',{class:'small muted',style:'margin:0'},TR('중간에 쉰 시간이 있는 기록이에요. 시간을 바꾸면 하나로 이어집니다.')):null,
+    !isNew&&s.src==='fitlog'?h('p',{class:'small muted',style:'margin:0'},TR('운동밀림의왕에서 자동으로 들어온 운동 기록이에요. 운동밀림의왕에서 세트를 고치면 이 기록도 다시 맞춰져요.')):null,
     lRate,fMemo],
     [!isNew?h('button',{class:'danger',style:'margin-right:auto',onclick:()=>{del(findDoc('log-',s.id),s.id); closeDlg(); render(); toast(TR('기록을 지웠어요'))}},TR('지우기')):null,
      h('button',{onclick:closeDlg},TR('닫기')),prim]);
@@ -8800,7 +8801,7 @@ Object.assign(LINESETS,{XELF:{tap:[TR("딸랑! 모자 방울 소리 들었어?")
 Object.assign(LINESETS,{SNOWMAN:{tap:[TR('녹지 않게 조심해 줘'),TR('당근 코가 간지러워'),TR('눈 오는 날이 제일 좋아'),TR('안아 주면… 조금 녹아'),TR('나뭇가지 팔로 하이파이브!')],focus:[TR('차갑게, 침착하게')],done:[TR('눈처럼 깨끗하게 끝냈다!')],day:[TR('해가 좀 덜 뜨거웠으면')],night:[TR('밤엔 꽁꽁 얼어서 좋아')]},
   RUDOLPH:{tap:[TR('내 코 반짝이는 거 봤어?'),TR('썰매 끌 준비 완료!'),TR('안개 낀 밤엔 내가 앞장서'),TR('이제 아무도 내 코를 놀리지 않아'),TR('딸랑딸랑~')],focus:[TR('빨간 코로 길을 밝혀 줄게')],done:[TR('선물 배달 완료!')],day:[TR('썰매 연습하러 가야 해')],night:[TR('밤하늘은 내 코가 밝혀 줄게')]}});
 setCloud('local'); render(); decorate(); gcKick(4000); document.addEventListener('visibilitychange',()=>{if(!document.hidden) gcKick(3000)}); paintAmb(); setTimeout(evIntro,5000); setTimeout(xmPepero,9000); setTimeout(()=>xmReply(0),10000); setTimeout(()=>xmEve(false),10500); setTimeout(()=>{try{xwCheck()}catch(e){}},11000); setTimeout(()=>xmChristmas(false),9500); setTimeout(()=>{try{guestCheck()}catch(e){}},14000); setTimeout(checkProgress,2500); setTimeout(giftMilestone,4000); if(location.hash==='#pet') showView('pet'); enter('today'); setInterval(tick,250); initCloud(); initFirebase();
-const APP_V='align-v289'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
+const APP_V='align-v290'; let verAt=0; // sw.js의 CACHE와 같은 이름: 다르면 새 버전이 나온 것
 async function checkVersion(){
   if(window.claude||Date.now()-verAt<5*60e3||$('#newver')) return; verAt=Date.now();
   try{const t=await (await fetch('sw.js',{cache:'no-store'})).text(), m=t.match(/CACHE = '([^']+)'/); if(!m||m[1]===APP_V) return;

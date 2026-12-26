@@ -136,6 +136,7 @@ window.I18N_EN={
 "시작": "Start",
 "끝": "End",
 "중간에 쉰 시간이 있는 기록이에요. 시간을 바꾸면 하나로 이어집니다.": "This session had breaks in between. Changing the time joins it into one.",
+"운동밀림의왕에서 자동으로 들어온 운동 기록이에요. 운동밀림의왕에서 세트를 고치면 이 기록도 다시 맞춰져요.": "This workout came in automatically from the workout app. Editing the sets there updates this session again.",
 "기록을 지웠어요": "Session deleted",
 "지우기": "Delete",
 "닫기": "Close",
