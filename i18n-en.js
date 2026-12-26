@@ -8560,4 +8560,5 @@ window.I18N_EN={
 "남기기": "Log it",
 "남은 칸은 12월 31일까지 열 수 있어요.": "Remaining doors stay open until December 31.",
 "비밀 산타 다시 보기": "See Secret Santa again",
+"크리스마스 선물로 모두에게 찾아와요": "Comes to everyone as a Christmas gift",
 };
