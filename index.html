@@ -1505,6 +1505,7 @@ function sessionDlg(s,startTs,endTs){
   openDlg(isNew?TR('기록 추가'):TR('기록 고치기'),[
     seg,lSub,lTask,lPT,lPN,lEv,lEvP,lCol,h('label',null,TR('날짜'),fDate),h('label',null,TR('시작'),fS),h('label',null,TR('끝'),fE),
     !isNew&&s.segs.length>1?h('p',{class:'small muted',style:'margin:0'},TR('중간에 쉰 시간이 있는 기록이에요. 시간을 바꾸면 하나로 이어집니다.')):null,
+    !isNew&&s.src==='fitlog'?h('p',{class:'small muted',style:'margin:0'},TR('운동밀림의왕에서 자동으로 들어온 운동 기록이에요. 운동밀림의왕에서 세트를 고치면 이 기록도 다시 맞춰져요.')):null,
     lRate,fMemo],
     [!isNew?h('button',{class:'danger',style:'margin-right:auto',onclick:()=>{del(findDoc('log-',s.id),s.id); closeDlg(); render(); toast(TR('기록을 지웠어요'))}},TR('지우기')):null,
      h('button',{onclick:closeDlg},TR('닫기')),prim]);
